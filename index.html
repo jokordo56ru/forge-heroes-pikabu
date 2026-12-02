@@ -446,6 +446,32 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
  #tabs .tab{padding-top:6px;padding-bottom:5px}
 }
 
+
+/* ── FINAL VIEWPORT TUNING: compact gear art + wider battle view ── */
+#arena{flex-basis:46%!important;min-height:220px}
+#forge{flex-basis:54%!important}
+#mainScreen #slots{grid-auto-rows:clamp(50px,7.2vh,62px);gap:6px}
+#mainScreen .tile{height:clamp(50px,7.2vh,62px);min-height:50px}
+#mainScreen .tile canvas{width:clamp(36px,5vh,48px)!important;height:clamp(36px,5vh,48px)!important;max-width:30%;object-fit:contain}
+@media(max-width:430px){
+ #arena{flex-basis:46%!important;min-height:205px}
+ #forge{flex-basis:54%!important}
+ #mainScreen #slots{grid-auto-rows:50px;gap:5px}
+ #mainScreen .tile{height:50px;min-height:50px}
+ #mainScreen .tile canvas{width:36px!important;height:36px!important}
+}
+@media(max-height:650px){
+ #arena{flex-basis:44%!important;min-height:175px}
+ #forge{flex-basis:56%!important}
+ #mainScreen #slots{grid-auto-rows:46px}
+ #mainScreen .tile{height:46px;min-height:46px}
+ #mainScreen .tile canvas{width:34px!important;height:34px!important}
+}
+@media(max-height:500px){
+ #arena{flex-basis:42%!important;min-height:150px}
+ #forge{flex-basis:58%!important}
+}
+
 </style>
 </head>
 <body>
@@ -1272,7 +1298,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
    c.beginPath();c.moveTo(-46,12);c.quadraticCurveTo(-60,12,-60,2);c.quadraticCurveTo(-60,-9,-46,-9);c.quadraticCurveTo(-43,-22,-27,-22);
    c.quadraticCurveTo(-11,-22,-5,-11);c.quadraticCurveTo(3,-18,13,-13);c.quadraticCurveTo(23,-8,21,2);c.quadraticCurveTo(31,3,31,9);c.quadraticCurveTo(31,12,20,12);c.closePath();
    fillS(c,lg(c,0,-22,0,12,'#ffffff','#e8c8c0'),2.2);c.restore();}}
-  c.save();const P1=460,o1=-(s*.15)%P1;
+  c.save();const P1=270,o1=-(s*.15)%P1;
   for(let x=o1-P1,i=Math.floor(s*.15/P1)-1;x<W+P1;x+=P1,i++){const r=hsh(i),cx=x+P1*.5;
    c.fillStyle=w.far;c.strokeStyle=INK;c.lineWidth=2.4;c.lineJoin='round';
    if(K===0){const vh=64+r*54;c.beginPath();c.moveTo(cx-100,hz);c.lineTo(cx-14,hz-vh);c.lineTo(cx+14,hz-vh);c.lineTo(cx+100,hz);c.closePath();c.fill();c.stroke();
