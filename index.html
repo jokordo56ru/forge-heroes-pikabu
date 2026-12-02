@@ -1677,7 +1677,7 @@ const UI={tiles:{},soft:false,tkT:0,
  tutAdvance(next){if(game.tut!==next-1)return;game.tut=next;this.tutRender();save();if(next===4)this.toast('Обучение завершено! Теперь вы знаете основы кузницы.','quest');else this.toast('Шаг '+next+' из 4 выполнен!','quest');},
  tutSkip(){game.tut=4;this.tutRender();save();this.toast('Обучение пропущено. Удачной игры!','info');},
  audio(){const b=$('#snd');b.classList.toggle('on',SND.on);b.classList.toggle('off',!SND.on);b.innerHTML=ic(SND.on?'sound':'mute');},
- tab(t){$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('.pn').forEach(p=>p.classList.remove('on'));
+ tab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.pn').forEach(p=>p.classList.remove('on'));
   const main=t==='main';$('#mainScreen').classList.toggle('off',!main);$('#panels').classList.toggle('off',main);
   if(!main)$('#p-'+t).classList.add('on');SND.play('tick');
   if(t==='up')this.upPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='skills')this.skillsPanel();if(t==='quest')this.questPanel();
