@@ -330,51 +330,58 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
 .tb{width:30px;font-size:14px}#eraN{font-size:11px}#pow{font-size:12px;padding:0 8px}}
 @media(max-height:760px){#arena{flex-basis:38%}#res{padding:4px 6px}.rs{padding:3px 6px}.tile{height:48px}.tile .lb{display:none}#fWrap{height:100px}#doForge{min-height:42px}#qTxt{font-size:9px}#panels{min-height:104px}}@media(max-height:580px){#arena{flex-basis:34%}#aRow{padding-top:3px}#fWrap{height:82px}#slots{padding-top:2px}.tile{height:42px}#tabs .tab{padding-top:5px;padding-bottom:5px}#panels{min-height:92px}}
 .tut{position:absolute;z-index:18;left:50%;right:auto;width:min(calc(100vw - 20px),640px);transform:translateX(-50%);bottom:10px;padding:11px 13px;border:2px solid #ffd451;border-radius:14px;background:linear-gradient(145deg,rgba(49,34,69,.98),rgba(27,20,40,.98));box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;gap:10px}.tut[hidden]{display:none}.tut .tn{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#241a33;font:800 14px var(--b)}.tut .tc{flex:1;min-width:0}.tut .tt{font:800 12px var(--b);color:#ffd451;margin-bottom:3px}.tut .td{font:600 11px/1.35 var(--b);color:#fff6e4}.tut .ts{border:1px solid rgba(255,255,255,.25);border-radius:8px;background:#49345f;color:#c6b2dc;padding:6px 8px;font:700 9px var(--b);white-space:nowrap}.tut-focus{position:relative!important;z-index:19!important;outline:3px solid #ffd451!important;outline-offset:3px!important;animation:tutPulse 1.15s ease-in-out infinite alternate}@keyframes tutPulse{from{outline-color:#ffb43c;outline-offset:2px}to{outline-color:#fff0a0;outline-offset:5px}}\n
-/* Responsive layout: give the battle arena real space without crushing the forge UI */
+/* Tabbed layout: larger live battle scene and dedicated management screens */
 #app{height:100vh;height:100dvh;min-height:0}
-#arena{flex:0 0 44%!important;min-height:220px}
-#forge{flex:1 1 56%!important;min-height:0;overflow:hidden}
+#arena{flex:0 0 57%!important;min-height:260px}
+#forge{flex:1 1 43%!important;min-height:0;overflow:hidden}
 #res{flex:0 0 auto;min-height:42px;padding:5px 8px}
-#aRow{flex:0 0 auto;align-items:stretch}
-#fWrap{height:112px;min-height:96px}
-#fSide{min-width:148px}
-#slots{flex:0 0 auto;grid-auto-rows:62px;align-content:start;gap:6px;padding:5px 8px}
-.tile{height:62px;min-height:62px}
-.tile .lb{font-size:9px;line-height:1.2;padding:2px 1px}
-.tile .lv,.tile .tr{font-size:8px}
-#tabs{flex:0 0 38px;min-height:38px}
-.tab{font-size:11px;padding:8px 4px}
-.tab .ic{font-size:15px}
-#panels{flex:1 1 0;min-height:0;overflow:hidden}
-.pn{font-size:12px;line-height:1.4}
-.card .ct b{font-size:13px}
-.card .ct span{font-size:11px;line-height:1.4}
+#tabs{flex:0 0 42px;min-height:42px;display:flex;gap:2px;padding:0 5px}
+.tab{flex:1 1 0;min-width:0;padding:7px 2px;font-size:10px}
+.tab .ic{font-size:14px}
+#panels{flex:1 1 0;min-height:0;overflow:hidden;position:relative}
+.pn{position:absolute;inset:0;display:none;overflow-y:auto;padding:8px 10px 18px}
+.pn.on{display:block}
+#p-up{padding-top:5px}
+#aRow{display:flex;flex:0 0 auto;gap:8px;padding:3px 0 9px}
+#fWrap{height:clamp(112px,17vh,164px);min-height:105px}
+#fSide{width:clamp(145px,28%,190px);min-width:135px}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(62px,9vh,78px);gap:8px;padding:3px 0 10px}
+.tile{height:clamp(62px,9vh,78px);min-height:62px}
+.tile .lb{font-size:9px;line-height:1.2;padding:2px}
+.tile .lv,.tile .tr{font-size:9px}
+#heroContent .grid{margin-top:2px}
+#skills{bottom:9px}
 @media(max-width:430px){
- #fSide{width:148px;min-width:148px}
- #slots{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:58px}
+ #arena{flex-basis:56%!important;min-height:230px}
+ #forge{flex-basis:44%!important}
+ #res{min-height:38px;padding:4px 5px;gap:3px}
+ .rs{padding:3px 5px}.rs b{font-size:11px}
+ #tabs{flex-basis:39px;min-height:39px;padding:0 2px;gap:0}
+ .tab{font-size:8.5px;letter-spacing:-.2px}
+ .tab .ic{font-size:12px}
+ #aRow{gap:5px}
+ #fSide{width:43%;min-width:125px}
+ #fWrap{height:clamp(102px,16vh,138px)}
+ #slots{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:58px;gap:6px}
  .tile{height:58px;min-height:58px}
- .tile .lb{font-size:8.5px}
- .rs{padding:4px 6px}
- .rs b{font-size:12px}
- #lvlChip{display:none}
+ .tile .lb{font-size:8px}
 }
 @media(max-height:650px){
- #arena{flex-basis:40%!important;min-height:180px}
- #fWrap{height:88px;min-height:88px}
- #slots{grid-auto-rows:54px}
- .tile{height:54px;min-height:54px}
+ #arena{flex-basis:54%!important;min-height:190px}
+ #forge{flex-basis:46%!important}
  #tabs{flex-basis:34px;min-height:34px}
- #res{min-height:38px}
- #panels{min-height:0}
+ #res{min-height:34px;padding:3px 5px}
+ #fWrap{height:90px;min-height:84px}
+ #slots{grid-auto-rows:52px}
+ .tile{height:52px;min-height:52px}
 }
 @media(max-height:500px){
- #arena{flex-basis:38%!important;min-height:145px}
- #fWrap{height:68px;min-height:68px}
- #slots{grid-auto-rows:44px;padding-top:3px}
- .tile{height:44px;min-height:44px}
+ #arena{flex-basis:52%!important;min-height:160px}
+ #forge{flex-basis:48%!important}
  #tabs{flex-basis:30px;min-height:30px}
- #res{min-height:34px}
- #aRow{padding:3px 6px}
+ #fWrap{height:68px;min-height:64px}
+ #slots{grid-auto-rows:44px;padding-top:2px}
+ .tile{height:44px;min-height:44px}
 }
 </style>
 </head>
@@ -412,7 +419,16 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
     <div class="rs c"><svg class="ic"><use href="#i-crystal"/></svg><b id="vCry">0</b></div>
     <div id="lvlChip"><svg class="ic"><use href="#i-anvil"/></svg><span id="vSmith">ЭПОХА 1</span></div>
   </header>
-  <div id="aRow">
+  <nav id="tabs">
+    <button class="tab on" data-t="up"><svg class="ic"><use href="#i-anvil"/></svg>КУЗНИЦА</button>
+    <button class="tab" data-t="hero"><svg class="ic"><use href="#i-power"/></svg>ГЕРОЙ</button>
+    <button class="tab" data-t="team"><svg class="ic"><use href="#i-pet"/></svg>ОТРЯД<i class="dot" id="dotTeam"></i></button>
+    <button class="tab" data-t="skills"><svg class="ic"><use href="#i-skill"/></svg>НАВЫКИ<i class="dot" id="dotSkill"></i></button>
+    <button class="tab" data-t="quest"><svg class="ic"><use href="#i-quest"/></svg>ЦЕЛИ<i class="dot" id="dotQ"></i></button>
+  </nav>
+  <div id="panels">
+    <div class="pn on" id="p-up">
+      <div id="aRow">
     <div id="fWrap"><canvas id="fcv"></canvas><button id="chance">i</button></div>
     <div id="fSide">
       <div id="aInfo"><b id="aLvl"></b><span id="aTier"></span><div class="xr"><div class="xb"><i id="xFill"></i></div><span id="xTxt"></span></div></div>
@@ -423,17 +439,11 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
       </div>
     </div>
   </div>
-  <div id="slots"></div>
-  <nav id="tabs">
-    <button class="tab on" data-t="up"><svg class="ic"><use href="#i-anvil"/></svg>КУЗНИЦА</button>
-    <button class="tab" data-t="hero"><svg class="ic"><use href="#i-power"/></svg>ГЕРОЙ</button>
-    <button class="tab" data-t="team"><svg class="ic"><use href="#i-skill"/></svg>ОТРЯД<i class="dot" id="dotTeam"></i></button>
-    <button class="tab" data-t="quest"><svg class="ic"><use href="#i-quest"/></svg>ЦЕЛИ<i class="dot" id="dotQ"></i></button>
-  </nav>
-  <div id="panels">
-    <div class="pn on" id="p-up"></div>
-    <div class="pn" id="p-hero"></div>
+      <div id="upContent"></div>
+    </div>
+    <div class="pn" id="p-hero"><div id="slots"></div><div id="heroContent"></div></div>
     <div class="pn" id="p-team"></div>
+    <div class="pn" id="p-skills"></div>
     <div class="pn" id="p-quest"></div>
   </div>
 </section>
@@ -1588,7 +1598,7 @@ const UI={tiles:{},soft:false,tkT:0,
    game.auto.on=!game.auto.on;game.auto.paused=false;this.toast(game.auto.on?'Авто-ковка включена':'Авто-ковка выключена','info');SND.play('tick');game.checkQ();this.res();save();};
   $('#gear').onclick=()=>{if(game.stats.bosses<1){this.toast('Фильтры: победите Босса 1-5','bad');return;}this.autoMenu();};
   $('#ac').onclick=()=>{game.autoCast=!game.autoCast;this.toast(game.autoCast?'Авто-каст включён':'Авто-каст выключен','info');SND.play('tick');this.res();save();};
-  for(let i=0;i<3;i++)$('#s'+i).onclick=()=>{const id=game.sk.eq[i];if(!id){this.tab('team');return;}game.cast(id);};
+  for(let i=0;i<3;i++)$('#s'+i).onclick=()=>{const id=game.sk.eq[i];if(!id){this.tab('skills');return;}game.cast(id);};
   $$('.tab').forEach(b=>b.onclick=()=>this.tab(b.dataset.t));
   $('#scrim').onclick=e=>{if(e.target.id==='scrim'&&this.soft)this.close();};
   window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();game.doForge(false);}
@@ -1598,13 +1608,14 @@ const UI={tiles:{},soft:false,tkT:0,
    else if(e.code==='KeyA')$('#auto').click();else if(e.code==='KeyI')this.chanceMenu();
    else if(e.code==='KeyB'&&game.bossGate)game.callBoss();});
   let ph='';for(let i=0;i<5;i++)ph+='<i></i>';$('#pips').innerHTML=ph;},
- tutRender(){const el=$('#tut');if(!el)return;const n=game.tut;if(n>=4){el.hidden=true;document.querySelectorAll('.tut-focus').forEach(x=>x.classList.remove('tut-focus'));return;}const data=[['ШАГ 1 ИЗ 4 · ПЕРВАЯ КОВКА','Нажмите «КОВАТЬ». Молот расходуется, а кузница создаёт случайный предмет.'],['ШАГ 2 ИЗ 4 · ЭКИПИРОВКА','В окне сравнения нажмите «НАДЕТЬ». Экипировка усиливает героя в автоматическом бою.'],['ШАГ 3 ИЗ 4 · ПЕРЕПЛАВКА','Переплавляйте лишние вещи: это даёт золото и опыт кузнице.'],['ШАГ 4 ИЗ 4 · УЛУЧШЕНИЕ','Когда шкала опыта заполнится и хватит золота, нажмите «УЛУЧШИТЬ».']][n];el.hidden=false;$('#tutN').textContent=n+1;$('#tutT').textContent=data[0];$('#tutD').textContent=data[1];document.querySelectorAll('.tut-focus').forEach(x=>x.classList.remove('tut-focus'));const target=n===0?$('#doForge'):n===1?$('#slots'):n===2?$('#slots'):$('#up');if(target)target.classList.add('tut-focus');if(n===2){const f=game.forge;$('#tutD').textContent='Опыт кузницы: '+Math.floor(f.exp)+'/'+f.need()+'. Нажмите на надетую вещь и переплавьте её; затем переплавляйте лишние предметы, пока шкала не заполнится.';}if(n===3){const f=game.forge;$('#tutD').textContent='Опыт: '+Math.floor(f.exp)+'/'+f.need()+' · золото: '+fmt(game.gold)+'/'+fmt(f.cost())+'. Когда оба ресурса будут готовы, нажмите «УЛУЧШИТЬ».';}},
+ tutRender(){const el=$('#tut');if(!el)return;const n=game.tut;if(n>=4){el.hidden=true;document.querySelectorAll('.tut-focus').forEach(x=>x.classList.remove('tut-focus'));return;}const data=[['ШАГ 1 ИЗ 4 · ПЕРВАЯ КОВКА','Нажмите «КОВАТЬ». Молот расходуется, а кузница создаёт случайный предмет.'],['ШАГ 2 ИЗ 4 · ЭКИПИРОВКА','В окне сравнения нажмите «НАДЕТЬ». Экипировка усиливает героя в автоматическом бою.'],['ШАГ 3 ИЗ 4 · ПЕРЕПЛАВКА','Переплавляйте лишние вещи: это даёт золото и опыт кузнице.'],['ШАГ 4 ИЗ 4 · УЛУЧШЕНИЕ','Когда шкала опыта заполнится и хватит золота, нажмите «УЛУЧШИТЬ».']][n];el.hidden=false;$('#tutN').textContent=n+1;$('#tutT').textContent=data[0];$('#tutD').textContent=data[1];document.querySelectorAll('.tut-focus').forEach(x=>x.classList.remove('tut-focus'));if(n===1||n===2)this.tab('hero');else this.tab('up');const target=n===0?$('#doForge'):n===1?$('#slots'):n===2?$('#slots'):$('#up');if(target)target.classList.add('tut-focus');if(n===2){const f=game.forge;$('#tutD').textContent='Опыт кузницы: '+Math.floor(f.exp)+'/'+f.need()+'. Нажмите на надетую вещь и переплавьте её; затем переплавляйте лишние предметы, пока шкала не заполнится.';}if(n===3){const f=game.forge;$('#tutD').textContent='Опыт: '+Math.floor(f.exp)+'/'+f.need()+' · золото: '+fmt(game.gold)+'/'+fmt(f.cost())+'. Когда оба ресурса будут готовы, нажмите «УЛУЧШИТЬ».';}},
  tutAdvance(next){if(game.tut!==next-1)return;game.tut=next;this.tutRender();save();if(next===4)this.toast('Обучение завершено! Теперь вы знаете основы кузницы.','quest');else this.toast('Шаг '+next+' из 4 выполнен!','quest');},
  tutSkip(){game.tut=4;this.tutRender();save();this.toast('Обучение пропущено. Удачной игры!','info');},
  audio(){const b=$('#snd');b.classList.toggle('on',SND.on);b.classList.toggle('off',!SND.on);b.innerHTML=ic(SND.on?'sound':'mute');},
  tab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.pn').forEach(p=>p.classList.remove('on'));
   $('#p-'+t).classList.add('on');SND.play('tick');
-  if(t==='up')this.upPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='quest')this.questPanel();},
+  if(t==='up')this.upPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='skills')this.skillsPanel();if(t==='quest')this.questPanel();
+  requestAnimationFrame(()=>fit());},
  toast(m,c){const t=$('#tk');t.className='tk show'+(c?' '+c:'');t.textContent=m;
   clearTimeout(this.tkT);this.tkT=setTimeout(()=>{t.className='tk';},2400);},
  banner(m,s){const b=$('#banner');b.innerHTML='<div class="bm">'+m+'</div><div class="bs">'+(s||'')+'</div>';b.classList.remove('show');void b.offsetWidth;b.classList.add('show');},
@@ -1633,10 +1644,11 @@ const UI={tiles:{},soft:false,tkT:0,
   if(b===2)this.toast('ОТКРЫТО: Амулет, Метеорит, Питомцы!','epic');
   if(b===3)this.toast('ОТКРЫТО: Боевой клич!','epic');
   SND.play('unlock');this.dots();},
- dots(){$('#dotTeam').classList.toggle('show',(game.stats.bosses>=2&&!game.pet)||SKILLS.filter(s=>game.stats.bosses>=s.req).length>game.sk.eq.length);
+ dots(){$('#dotTeam').classList.toggle('show',game.stats.bosses>=2&&!game.pet);
+  $('#dotSkill').classList.toggle('show',SKILLS.filter(s=>game.stats.bosses>=s.req).length>game.sk.eq.length);
   $('#dotQ').classList.toggle('show',game.qProg(game.quest())>=game.quest().g);},
  shakeF(){const b=$('#doForge');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');},
- all(){this.slotsDraw();this.upPanel();this.heroPanel();this.teamPanel();this.questPanel();this.res();this.dots();this.skillBar();this.stage();this.tutRender();},
+ all(){this.slotsDraw();this.upPanel();this.heroPanel();this.teamPanel();this.skillsPanel();this.questPanel();this.res();this.dots();this.skillBar();this.stage();this.tutRender();},
  res(){$('#vGold').textContent=fmt(game.gold);$('#vHam').textContent=Math.floor(game.forge.ham)+'/'+game.forge.cap;
   $('#vCry').textContent=fmt(game.cry);$('#vSmith').textContent='ЭПОХА '+game.worldNum;
   const f=game.forge;$('#aLvl').textContent='Кузница ур. '+f.level+' / '+FMAX;
@@ -1687,12 +1699,12 @@ const UI={tiles:{},soft:false,tkT:0,
    h+='<div class="card"><span class="ci">'+ic(u.ic)+'</span><div class="ct"><b>'+u.n+' <em>'+lv+'</em></b><span>'+u.d+ex+'</span></div><button class="buy" data-u="'+k+'" data-c="'+c+'">'+fmt(c)+ic('coin')+'</button></div>';}
   h+='<div class="note">Молотки: +1 раз в '+game.forge.regen.toFixed(1)+'с до запаса '+game.forge.cap+', +2 за врага, +8 за босса. Награды за цели могут поднимать запас выше лимита.<br>Волны по 3–4 врага бьют группой — используйте <b>навык Исцеление</b>, <b>Вампиризм</b> на оружии и <b>Блок</b>.<br>Босс убивается за <b>30 секунд</b>, иначе поражение.</div>'+
    '<button class="buy cb" id="pathB" style="width:100%;justify-content:center">'+ic('map')+'ПУТЬ ЭПОХ · 10 ТИРОВ</button>';
-  $('#p-up').innerHTML=h;$$('#p-up .buy[data-u]').forEach(b=>b.onclick=()=>{
+  $('#upContent').innerHTML=h;$$('#p-up .buy[data-u]').forEach(b=>b.onclick=()=>{
    const k=b.dataset.u,c=Number(b.dataset.c);if(game.gold<c){UI.toast('Не хватает золота','bad');return;}
    game.gold-=c;game.up[k]++;SND.play('buy');game.forge.recalc(game);game.hero.calc();game.checkQ();UI.all();save();});
   $('#chB').onclick=()=>this.chanceMenu();$('#pathB').onclick=()=>this.pathMenu();},
  heroPanel(){const h=game.hero,rec=game.recPow(game.worldNum);
-  $('#p-hero').innerHTML='<div class="grid"><div class="st big"><i>Мощь = Урон×20 + HP×2</i><b>'+fmt(h.pow)+'</b></div>'+
+  $('#heroContent').innerHTML='<div class="grid"><div class="st big"><i>Мощь = Урон×20 + HP×2</i><b>'+fmt(h.pow)+'</b></div>'+
   '<div class="st"><i>Здоровье</i><b>'+Math.ceil(h.hp)+'/'+fmt(h.hpMax)+'</b></div><div class="st"><i>Урон</i><b>'+fmt(h.atk)+'</b></div>'+
   '<div class="st"><i>Крит. шанс</i><b>'+h.crit+'%</b></div><div class="st"><i>Крит. урон</i><b>x'+h.critM().toFixed(2)+'</b></div>'+
   '<div class="st"><i>Скор. атаки</i><b>+'+h.aspd+'%</b></div><div class="st"><i>Двойной удар</i><b>'+h.double+'%</b></div>'+
@@ -1704,21 +1716,21 @@ const UI={tiles:{},soft:false,tkT:0,
   TIER.map((t,i)=>'<div class="card" style="padding:6px 9px;margin-bottom:5px"><span class="ci" style="width:26px;height:26px;font-size:12px;background:'+t.c+';color:#241a33">'+(i+1)+'</span><div class="ct"><b style="color:'+t.c+'">'+t.n+'</b><span>'+t.ru+' · база '+fmt(t.base)+' · кузница ур. '+t.lv+'</span></div></div>').join('')+
   '<button id="reset" style="margin-top:8px">Сбросить прогресс</button>';
   $('#reset').onclick=()=>this.resetMenu();},
- teamPanel(){let h='<div class="sec">'+ic('skill')+'Навыки · '+game.sk.eq.length+'/3 в бою</div><div class="slist">';
-  SKILLS.forEach(d=>{const un=game.stats.bosses>=d.req,on=game.sk.eq.indexOf(d.id)>=0;
-   h+='<div class="sc'+(un?'':' lk')+(on?' act':'')+'">'+(on?'<span class="badge">В БОЮ</span>':'')+ic(d.ic)+'<b>'+d.n+'</b><span>'+d.d+' · КД '+d.cd+'с</span>'+
-    (un?'<button class="sa'+(on?' off':'')+'" data-sk="'+d.id+'">'+(on?'СНЯТЬ':'ВЗЯТЬ')+'</button>':'<span class="pb">Босс '+d.req+'-5</span>')+'</div>';});
-  h+='</div><div class="sec" style="margin-top:10px">'+ic('pet')+'Питомец'+(game.stats.bosses<2?' · с Босса 2-5':'')+'</div><div class="slist">';
+ teamPanel(){let h='<div class="sec">'+ic('pet')+'Питомцы · пассивные бонусы'+(game.stats.bosses<2?' · открываются после Босса 2-5':'')+'</div><div class="slist">';
   PETS.forEach(p=>{const un=game.stats.bosses>=2,on=game.pet===p.id;
    h+='<div class="sc'+(un?'':' lk')+(on?' act':'')+'">'+(on?'<span class="badge">В ОТРЯДЕ</span>':'')+ic('pet')+'<b>'+p.n+'</b><span class="pb">'+p.d+'</span><span>Урон '+Math.round(p.am*100)+'% атаки</span>'+
     (un?'<button class="sa'+(on?' off':'')+'" data-pet="'+p.id+'">'+(on?'УБРАТЬ':'ВЗЯТЬ')+'</button>':'')+'</div>';});
-  h+='</div><div class="note" style="margin-top:9px">Навыки срабатывают вручную по кнопкам на арене или автоматически при включённом <b>АВТО-КАСТ</b>. Питомец атакует сам и даёт постоянный бонус.</div>';
-  $('#p-team').innerHTML=h;
-  $$('#p-team .sa[data-sk]').forEach(b=>b.onclick=()=>{const id=b.dataset.sk,i=game.sk.eq.indexOf(id);
-   if(i>=0)game.sk.eq.splice(i,1);else{if(game.sk.eq.length>=3){UI.toast('В бою уже 3 навыка','bad');return;}game.sk.eq.push(id);if(game.sk.cd[id]===undefined)game.sk.cd[id]=0;}
-   SND.play('equip');UI.all();save();});
+  $('#p-team').innerHTML=h+'</div><div class="note" style="margin-top:9px">Питомец автоматически атакует врагов и усиливает героя постоянным бонусом. Одновременно можно использовать одного питомца.</div>';
   $$('#p-team .sa[data-pet]').forEach(b=>b.onclick=()=>{const id=b.dataset.pet;game.pet=game.pet===id?null:id;
    game.hero.calc();SND.play('equip');game.checkQ();UI.all();save();});},
+ skillsPanel(){let h='<div class="sec">'+ic('skill')+'Боевые навыки · '+game.sk.eq.length+'/3 назначено</div><div class="slist">';
+  SKILLS.forEach(d=>{const un=game.stats.bosses>=d.req,on=game.sk.eq.indexOf(d.id)>=0;
+   h+='<div class="sc'+(un?'':' lk')+(on?' act':'')+'">'+(on?'<span class="badge">НА ПАНЕЛИ БОЯ</span>':'')+ic(d.ic)+'<b>'+d.n+'</b><span>'+d.d+' · перезарядка '+d.cd+'с</span>'+
+    (un?'<button class="sa'+(on?' off':'')+'" data-sk="'+d.id+'">'+(on?'СНЯТЬ':'НАЗНАЧИТЬ')+'</button>':'<span class="pb">Откроется после Босса '+d.req+'-5</span>')+'</div>';});
+  $('#p-skills').innerHTML=h+'</div><div class="note" style="margin-top:9px">Назначенные навыки появляются на панели внизу боевой арены. Их можно применять вручную или включить авто-каст. Перезарядка продолжается, пока вы находитесь в любой вкладке.</div>';
+  $$('#p-skills .sa[data-sk]').forEach(b=>b.onclick=()=>{const id=b.dataset.sk,i=game.sk.eq.indexOf(id);
+   if(i>=0)game.sk.eq.splice(i,1);else{if(game.sk.eq.length>=3){UI.toast('В бою уже 3 навыка','bad');return;}game.sk.eq.push(id);if(game.sk.cd[id]===undefined)game.sk.cd[id]=0;}
+   SND.play('equip');UI.all();save();});},
  questPanel(){let h='<div class="note">Цели ведут по всем механикам. Награда выдаётся автоматически. Выполнено: <b>'+game.qdone+'</b></div><div class="ql">';
   const st=Math.max(0,game.qi-2),en=Math.min(QUESTS.length,game.qi+7);
   for(let i=st;i<en;i++){const q=QUESTS[i],dn=i<game.qi,cur=i===game.qi,pr=cur?Math.min(game.qProg(q),q.g):dn?q.g:0;
