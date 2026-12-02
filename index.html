@@ -329,7 +329,53 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
 @media(max-width:430px){#lvlChip{display:none}#fSide{width:154px}.sk{min-width:80px}.sk span{font-size:8px;max-width:46px}#slots{grid-template-columns:repeat(3,1fr)}
 .tb{width:30px;font-size:14px}#eraN{font-size:11px}#pow{font-size:12px;padding:0 8px}}
 @media(max-height:760px){#arena{flex-basis:38%}#res{padding:4px 6px}.rs{padding:3px 6px}.tile{height:48px}.tile .lb{display:none}#fWrap{height:100px}#doForge{min-height:42px}#qTxt{font-size:9px}#panels{min-height:104px}}@media(max-height:580px){#arena{flex-basis:34%}#aRow{padding-top:3px}#fWrap{height:82px}#slots{padding-top:2px}.tile{height:42px}#tabs .tab{padding-top:5px;padding-bottom:5px}#panels{min-height:92px}}
-.tut{position:absolute;z-index:18;left:50%;right:auto;width:min(calc(100vw - 20px),640px);transform:translateX(-50%);bottom:10px;padding:11px 13px;border:2px solid #ffd451;border-radius:14px;background:linear-gradient(145deg,rgba(49,34,69,.98),rgba(27,20,40,.98));box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;gap:10px}.tut[hidden]{display:none}.tut .tn{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#241a33;font:800 14px var(--b)}.tut .tc{flex:1;min-width:0}.tut .tt{font:800 12px var(--b);color:#ffd451;margin-bottom:3px}.tut .td{font:600 11px/1.35 var(--b);color:#fff6e4}.tut .ts{border:1px solid rgba(255,255,255,.25);border-radius:8px;background:#49345f;color:#c6b2dc;padding:6px 8px;font:700 9px var(--b);white-space:nowrap}.tut-focus{position:relative!important;z-index:19!important;outline:3px solid #ffd451!important;outline-offset:3px!important;animation:tutPulse 1.15s ease-in-out infinite alternate}@keyframes tutPulse{from{outline-color:#ffb43c;outline-offset:2px}to{outline-color:#fff0a0;outline-offset:5px}}\n</style>
+.tut{position:absolute;z-index:18;left:50%;right:auto;width:min(calc(100vw - 20px),640px);transform:translateX(-50%);bottom:10px;padding:11px 13px;border:2px solid #ffd451;border-radius:14px;background:linear-gradient(145deg,rgba(49,34,69,.98),rgba(27,20,40,.98));box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;gap:10px}.tut[hidden]{display:none}.tut .tn{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#241a33;font:800 14px var(--b)}.tut .tc{flex:1;min-width:0}.tut .tt{font:800 12px var(--b);color:#ffd451;margin-bottom:3px}.tut .td{font:600 11px/1.35 var(--b);color:#fff6e4}.tut .ts{border:1px solid rgba(255,255,255,.25);border-radius:8px;background:#49345f;color:#c6b2dc;padding:6px 8px;font:700 9px var(--b);white-space:nowrap}.tut-focus{position:relative!important;z-index:19!important;outline:3px solid #ffd451!important;outline-offset:3px!important;animation:tutPulse 1.15s ease-in-out infinite alternate}@keyframes tutPulse{from{outline-color:#ffb43c;outline-offset:2px}to{outline-color:#fff0a0;outline-offset:5px}}\n
+/* Responsive layout correction: preserve readable controls and equipment slots */
+#app{height:100vh;height:100dvh;min-height:0}
+#arena{flex:0 0 clamp(155px,28dvh,270px)!important;min-height:155px}
+#forge{flex:1 1 0!important;min-height:0;overflow:hidden}
+#res{flex:0 0 auto;min-height:43px;padding:5px 8px}
+#aRow{flex:0 0 auto;align-items:stretch}
+#fWrap{height:116px;min-height:116px}
+#fSide{min-width:148px}
+#slots{flex:0 0 auto;grid-auto-rows:64px;align-content:start;gap:6px;padding:5px 8px}
+.tile{height:64px;min-height:64px}
+.tile .lb{font-size:8px;line-height:1.2;padding:2px 1px}
+.tile .lv,.tile .tr{font-size:8px}
+#tabs{flex:0 0 38px;min-height:38px}
+.tab{font-size:11px;padding:8px 4px}
+.tab .ic{font-size:15px}
+#panels{flex:1 1 0;min-height:100px;overflow:hidden}
+.pn{font-size:12px;line-height:1.4}
+.card .ct b{font-size:13px}
+.card .ct span{font-size:11px;line-height:1.35}
+@media(max-width:430px){
+ #fSide{width:148px;min-width:148px}
+ #slots{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:66px}
+ .tile{height:66px;min-height:66px}
+ .tile .lb{font-size:8px}
+ .rs{padding:4px 6px}
+ .rs b{font-size:12px}
+ #lvlChip{display:none}
+}
+@media(max-height:650px){
+ #arena{flex-basis:145px!important;min-height:145px}
+ #fWrap{height:94px;min-height:94px}
+ #aRow{padding-top:4px}
+ #slots{grid-auto-rows:58px}
+ .tile{height:58px;min-height:58px}
+ #panels{min-height:82px}
+}
+@media(max-height:520px){
+ #arena{flex-basis:125px!important;min-height:125px}
+ #fWrap{height:78px;min-height:78px}
+ #slots{grid-auto-rows:50px}
+ .tile{height:50px;min-height:50px}
+ #tabs{flex-basis:34px;min-height:34px}
+ #panels{min-height:70px}
+}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="ico"></defs></svg>
