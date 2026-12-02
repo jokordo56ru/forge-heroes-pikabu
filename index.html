@@ -577,7 +577,7 @@ function chances(L){L=cl(Math.round(L),1,35);let a=CHA[0],b=CHA[CHA.length-1];
  for(let i=0;i<9;i++){o[i]=Math.round(o[i]*100)/100;acc+=o[i];}o[9]=Math.round((100-acc)*100)/100;return o;}
 function ilvlR(L){const lo=Math.round(cl(1+(L-1)*2.55,1,88));return[lo,Math.min(99,lo+(L<=1?4:9))];}
 const SUBS=[{k:'crit',n:'Шанс крита',max:12,d:1},{k:'cdmg',n:'Крит. урон',max:80,d:0},{k:'aspd',n:'Скорость атаки',max:40,d:0},
-{k:'double',n:'Двойной удар',max:20,d:1},{k:'vamp',n:'Вампиризм',max:20,d:1},{k:'regen',n:'Реген HP/с',max:4,d:2},{k:'block',n:'Шанс блока',max:8,d:1}];
+{k:'double',n:'Двойной удар',max:20,d:1},{k:'vamp',n:'Вампиризм',max:20,d:1},{k:'block',n:'Шанс блока',max:8,d:1}];
 const SM={};SUBS.forEach(s=>SM[s.k]=s);
 const SLOTS=[{id:'weapon',n:'Оружие',g:0,am:1,hm:.4,req:0,ic:'sword'},{id:'shield',n:'Щит',g:0,am:.35,hm:2,req:0,ic:'shield'},
 {id:'helm',n:'Шлем',g:0,am:.1,hm:2.6,req:0,ic:'helmet'},{id:'armor',n:'Броня',g:0,am:.08,hm:4,req:0,ic:'armor'},
@@ -593,7 +593,6 @@ const ADJ=[['Костяной','Костяная','Костяные','Костя
 ['Неоновый','Неоновая','Неоновые','Неоновое'],['Квантовый','Квантовая','Квантовые','Квантовое'],['Инфернальный','Инфернальная','Инфернальные','Инфернальное'],
 ['Божественный','Божественная','Божественные','Божественное']];
 const UPG={bellows:{n:'Кузнечные мехи',ic:'flame',d:'Молотки восстанавливаются быстрее',base:90,g:1.85},
-vault:{n:'Склад молотков',ic:'chest',d:'+8 к запасу молотков',base:70,g:1.75},
 whet:{n:'Точильный круг',ic:'sword',d:'+4% к урону героя',base:120,g:1.8},
 temper:{n:'Закалка героя',ic:'heart',d:'+5% к здоровью героя',base:120,g:1.8}};
 const SKILLS=[{id:'heal',n:'Исцеление',ic:'heart',cd:22,req:0,type:'heal',amt:.35,d:'+35% HP мгновенно'},
@@ -602,7 +601,7 @@ const SKILLS=[{id:'heal',n:'Исцеление',ic:'heart',cd:22,req:0,type:'hea
 {id:'cry',n:'Боевой клич',ic:'star',cd:26,req:3,type:'buff',amt:.4,dur:8,d:'+40% урона на 8с'}];
 const PETS=[{id:'wolf',n:'Волчонок',col:'#9aa7bd',col2:'#5f6c85',b:{aspd:10},d:'+10% скор. атаки',am:.3,iv:2.4},
 {id:'golem',n:'Голем',col:'#7d879c',col2:'#4a5468',b:{hpPct:14},d:'+14% здоровья',am:.22,iv:3.4},
-{id:'fairy',n:'Фея',col:'#ff8adf',col2:'#ffd451',b:{regen:1.2},d:'+1.2% реген HP/с',am:.18,iv:3}];
+{id:'fairy',n:'Фея',col:'#ff8adf',col2:'#ffd451',b:{block:6},d:'+6% шанс блока',am:.18,iv:3}];
 const QUESTS=[
 {t:'Выковать 3 предмета',ty:'forges',g:3,r:{gold:120}},
 {t:'Надеть 2 предмета',ty:'equip',g:2,r:{ham:10}},
@@ -1093,43 +1092,43 @@ class Item{constructor(){this.slot='weapon';this.tier=1;this.il=1;this.name='';t
   const open=SLOTS.filter(s=>g.stats.bosses>=s.req),slot=pick(open.length?open:SLOTS.filter(s=>s.req===0));
   const B=TIER[tier-1].base*(1+il*.03),it=new Item();
   it.slot=slot.id;it.tier=tier;it.il=il;it.atk=Math.round(B*slot.am*10)/10;it.hp=Math.round(B*slot.hm);
-  const cnt=tier>=8?2:1,pool=shuffle(SUBS.slice());
+  const cnt=tier>=8?2:1,pool=shuffle(SUBS.filter(s=>s.k!=='vamp'||slot.id==='weapon').slice());
   for(let i=0;i<cnt;i++){const s=pool[i],lo=cl(.3+tier*.05,.3,.8);let v=s.max*rnd(lo,1);
    v=s.d===0?Math.round(v):Math.round(v*Math.pow(10,s.d))/Math.pow(10,s.d);it.subs.push({k:s.k,v});g.found[s.k]=1;}
   it.name=ADJ[tier-1][slot.g]+' '+NOUN[slot.id][tier-1];it.val=Math.max(1,Math.ceil(B*.2));return it;}
  exp(){return Math.max(2,Math.round(3+this.tier*3+this.il*.4));}
- static load(d){const i=new Item();for(const k in d)i[k]=d[k];if(!i.subs)i.subs=[];return i;}}
+ static load(d){const i=new Item();for(const k in d)i[k]=d[k];if(!i.subs)i.subs=[];i.subs=i.subs.filter(s=>s.k!=='regen'&&(s.k!=='vamp'||i.slot==='weapon'));return i;}}
 /* ══════════ FORGE ══════════ */
-class Forge{constructor(){this.level=1;this.exp=0;this.ham=12;this.acc=0;this.cap=30;this.regen=3;this.up=null;}
+class Forge{constructor(){this.level=1;this.exp=0;this.ham=12;this.acc=0;this.cap=50;this.regen=3;this.up=null;}
  need(){return Math.round(28*Math.pow(1.16,this.level-1)+this.level*14);}
  cost(){if(this.level>=FMAX)return null;return Math.ceil(100*Math.pow(1.24,this.level-1));}
  baseT(){return Math.round(8+this.level*3);}
  time(g){return this.baseT()/(1+.15*g.up.bellows);}
- recalc(g){this.regen=Math.max(1,3*Math.pow(.92,g.up.bellows));this.cap=30+8*g.up.vault;}
+ recalc(g){this.regen=Math.max(1,3*Math.pow(.92,g.up.bellows));this.cap=50;}
  tick(dt,g){this.acc+=dt;if(this.acc>=this.regen){this.acc-=this.regen;if(this.ham<this.cap)this.ham++;}
   if(this.ham>=this.cap)this.acc=Math.min(this.acc,this.regen);
   if(this.up){this.up.left-=dt;if(this.up.left<=0){this.up=null;this.level=Math.min(FMAX,this.level+1);this.exp=0;
    SND.play('up');UI.toast('Кузница улучшена до ур. '+this.level+'!','epic');
    const ch=chances(this.level);let b=0;for(let i=9;i>=0;i--)if(ch[i]>0){b=i;break;}
    UI.banner('КУЗНИЦА '+this.level,TIER[b].n.toUpperCase()+' ДОСТУПЕН');g.flash=.5;g.flashC='#ffd451';g.checkQ();UI.all();save();}}}
- give(n){this.ham=Math.min(this.cap,this.ham+n);}
+ give(n,overflow=false){this.ham=overflow?this.ham+n:Math.min(this.cap,this.ham+n);}
  addExp(n){if(this.level>=FMAX)return;this.exp=Math.min(this.need(),this.exp+n);}
  can(g){return this.level<FMAX&&!this.up&&this.exp>=this.need()&&g.gold>=this.cost();}}
 /* ══════════ HERO ══════════ */
 class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=null);
-  this.hpMax=60;this.hp=60;this.atk=8;this.crit=5;this.cdmg=0;this.aspd=0;this.gold=0;this.double=0;this.vamp=0;this.regen=0;this.block=0;this.pow=0;
+  this.hpMax=60;this.hp=60;this.atk=8;this.crit=5;this.cdmg=0;this.aspd=0;this.gold=0;this.double=0;this.vamp=0;this.block=0;this.pow=0;
   this.x=100;this.attackRange=400;this.atkT=.6;this.swing=0;this.struck=false;this.hurt=0;this.recoil=0;this.muzzle=0;this.buff=0;this.buffT=0;this.calc();}
  calc(){const g=this.g;let hp=60*Math.pow(1.04,g.cleared),atk=8*Math.pow(1.03,g.cleared);
-  let crit=5,cdmg=0,aspd=0,gold=0,dbl=0,vamp=0,regen=0,block=0,hpp=0;
+  let crit=5,cdmg=0,aspd=0,gold=0,dbl=0,vamp=0,block=0,hpp=0;
   const add=(k,v)=>{if(k==='crit')crit+=v;else if(k==='cdmg')cdmg+=v;else if(k==='aspd')aspd+=v;else if(k==='double')dbl+=v;
-   else if(k==='vamp')vamp+=v;else if(k==='regen')regen+=v;else if(k==='block')block+=v;else if(k==='hpPct')hpp+=v;};
+   else if(k==='vamp')vamp+=v;else if(k==='block')block+=v;else if(k==='hpPct')hpp+=v;};
   for(const s of SLOTS){const it=this.eq[s.id];if(!it)continue;hp+=it.hp;atk+=it.atk;for(const b of it.subs)add(b.k,b.v);}
   const p=g.petDef();if(p)for(const k in p.b)add(k,p.b[k]);
   hp*=1+hpp/100;atk*=1+.04*g.up.whet;hp*=1+.05*g.up.temper;
-  const before=this.hpMax;this.atk=Math.round(atk);this.hpMax=Math.round(hp);
+  this.atk=Math.round(atk);this.hpMax=Math.round(hp);
   this.crit=Math.min(85,Math.round(crit*10)/10);this.cdmg=Math.round(cdmg);this.aspd=Math.round(aspd);this.gold=Math.round(gold);
   this.double=Math.min(90,Math.round(dbl*10)/10);this.vamp=Math.min(60,Math.round(vamp*10)/10);
-  this.regen=Math.round(regen*100)/100;this.block=Math.min(60,Math.round(block*10)/10);
+  this.block=Math.min(60,Math.round(block*10)/10);
   this.pow=Math.round(this.atk*20+this.hpMax*2);
   if(this.hpMax>before)this.hp+=this.hpMax-before;this.hp=cl(this.hp,0,this.hpMax);}
  rate(){return .9*(1+this.aspd/100);}
@@ -1139,8 +1138,7 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
  up(dt){if(this.hurt>0)this.hurt-=dt;if(this.recoil>0)this.recoil-=dt;if(this.muzzle>0)this.muzzle-=dt;
   if(this.buffT>0){this.buffT-=dt;if(this.buffT<=0)this.buff=0;}
   if(this.swing>0){this.swing+=dt/.34;if(this.swing>=1)this.swing=0;}
-  if(this.regen>0)this.hp=Math.min(this.hpMax,this.hp+this.hpMax*this.regen/100*dt);
-  const p=this.g.phase;if(p==='run'||p==='gap'||p==='clear')this.hp=Math.min(this.hpMax,this.hp+this.hpMax*.015*dt);}}
+ }}
 /* ══════════ ENEMY ══════════ */
 class Enemy{constructor(g,boss,idx){this.g=g;this.boss=boss;this.idx=idx;
   const si=g.si(),w=g.world(),mh=MHP*Math.pow(HG,si-1),ma=MATK*Math.pow(AG,si-1);
@@ -1376,7 +1374,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
   c.restore();if(this.fx)this.forgeScene(this.fx,g);}};
 /* ══════════ GAME ══════════ */
 class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
-  this.up={bellows:0,vault:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
+  this.up={bellows:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
   this.forge=new Forge();this.hero=new Hero(this);
@@ -1393,13 +1391,13 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
  quest(){return this.qi<QUESTS.length?QUESTS[this.qi]:{t:'Победить '+(this.stats.bosses+3)+' Боссов',ty:'bosses',g:this.stats.bosses+3,r:{gold:8000*(this.qi-QUESTS.length+1),cry:50}};}
  qProg(q){switch(q.ty){case'forges':return this.stats.forges;case'equip':return SLOTS.filter(s=>this.hero.eq[s.id]).length;
   case'kills':return this.stats.kills;case'flv':return this.forge.level;case'sold':return this.stats.sold;
-  case'sust':return(this.found.vamp||this.found.block||this.found.regen)?1:0;case'si':return this.si();
+  case'sust':return(this.found.vamp||this.found.block)?1:0;case'si':return this.si();
   case'bosses':return this.stats.bosses;case'autoOn':return this.auto.on?1:0;case'ring':return this.hero.eq.ring?1:0;
-  case'tier':return this.stats.bestTier;case'ups':return this.up.bellows+this.up.vault+this.up.whet+this.up.temper;
+  case'tier':return this.stats.bestTier;case'ups':return this.up.bellows+this.up.whet+this.up.temper;
   case'pet':return this.pet?1:0;}return 0;}
  checkQ(){const q=this.quest();if(this.qProg(q)<q.g)return;const r=q.r,ps=[];
   if(r.gold){this.gold+=r.gold;ps.push('+'+fmt(r.gold)+' золота');}
-  if(r.ham){this.forge.give(r.ham);ps.push('+'+r.ham+' молотов');}
+  if(r.ham){this.forge.give(r.ham,true);ps.push('+'+r.ham+' молотов');}
   if(r.cry){this.cry+=r.cry;ps.push('+'+r.cry+' кристаллов');}
   this.qi++;this.qdone++;SND.play('quest');this.flash=.35;this.flashC='#ffd451';
   UI.toast('ЦЕЛЬ ВЫПОЛНЕНА · '+ps.join(' · '),'quest');UI.qPop();UI.all();save();setTimeout(()=>this.checkQ(),60);}
@@ -1463,7 +1461,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
    else if(w.ambT==='leaf'||w.ambT==='soot'){a.y+=dt*.05*a.v;a.x+=Math.sin(a.p)*dt*.02;if(a.y>1.05){a.y=-.05;a.x=Math.random();}}
    else{a.y-=dt*.035*a.v;a.x+=Math.sin(a.p*.8)*dt*.015;if(a.y<-.05){a.y=1.05;a.x=Math.random();}}}
   UI.frame();}
- waveDone(){if(this.wave<this.waves){this.phase='gap';this.gapT=1.5;this.hero.hp=Math.min(this.hero.hpMax,this.hero.hp+this.hero.hpMax*.08);SND.play('clear');UI.stage();}
+ waveDone(){if(this.wave<this.waves){this.phase='gap';this.gapT=1.5;SND.play('clear');UI.stage();}
   else this.clearStage();}
  melee(){const e=this.target();if(!e)return;this.strike(e);
   if(e.alive&&Math.random()*100<this.hero.double){this.part(new P({x:e.x+22,y:this.gy-e.ph()*.8,vx:40,vy:-70,g:60,life:.45,size:12,col:'#a8e6a0',txt:'ДВОЙНОЙ'}));this.strike(e);}}
@@ -1684,9 +1682,9 @@ const UI={tiles:{},soft:false,tkT:0,
   const it=game.hero.eq[id];if(!it){this.toast('Слот пуст — сделайте ковку!','info');return;}this.info(it);},
  upPanel(){let h='<div class="card"><span class="ci">'+ic('anvil')+'</span><div class="ct"><b>Кузница <em>'+game.forge.level+'/35</em></b><span>Опыт копится переплавкой. Улучшение: золото + таймер.</span></div><button class="buy cb" id="chB">'+ic('crystal')+'ШАНСЫ</button></div>';
   for(const k in UPG){const u=UPG[k],lv=game.up[k],c=Math.ceil(u.base*Math.pow(u.g,lv));
-   let ex=k==='bellows'?' · '+game.forge.regen.toFixed(2)+'с':k==='vault'?' · запас '+game.forge.cap:'';
+   let ex=k==='bellows'?' · '+game.forge.regen.toFixed(2)+'с':'';
    h+='<div class="card"><span class="ci">'+ic(u.ic)+'</span><div class="ct"><b>'+u.n+' <em>'+lv+'</em></b><span>'+u.d+ex+'</span></div><button class="buy" data-u="'+k+'" data-c="'+c+'">'+fmt(c)+ic('coin')+'</button></div>';}
-  h+='<div class="note">Молотки: +1 раз в '+game.forge.regen.toFixed(1)+'с, +2 за врага, +8 за босса.<br>Волны по 3–4 врага бьют группой — нужны <b>Вампиризм</b>, <b>Реген</b> или <b>Блок</b>.<br>Босс убивается за <b>30 секунд</b>, иначе поражение.</div>'+
+  h+='<div class="note">Молотки: +1 раз в '+game.forge.regen.toFixed(1)+'с до запаса 50, +2 за врага, +8 за босса. Награды за цели могут поднимать запас выше лимита.<br>Волны по 3–4 врага бьют группой — используйте <b>навык Исцеление</b>, <b>Вампиризм</b> на оружии и <b>Блок</b>.<br>Босс убивается за <b>30 секунд</b>, иначе поражение.</div>'+
    '<button class="buy cb" id="pathB" style="width:100%;justify-content:center">'+ic('map')+'ПУТЬ ЭПОХ · 10 ТИРОВ</button>';
   $('#p-up').innerHTML=h;$$('#p-up .buy[data-u]').forEach(b=>b.onclick=()=>{
    const k=b.dataset.u,c=Number(b.dataset.c);if(game.gold<c){UI.toast('Не хватает золота','bad');return;}
@@ -1842,7 +1840,7 @@ function load(){try{let raw=localStorage.getItem(KEY);
  SKILLS.forEach(s=>game.sk.cd[s.id]=0);
  game.pet=d.pet&&byId(PETS,d.pet)?d.pet:null;game.autoCast=!!d.autoCast;game.speed=d.speed===2?2:1;
  SND.on=d.snd!==false;
- game.forge.recalc(game);game.hero.calc();game.hero.hp=game.hero.hpMax;
+ game.forge.recalc(game);delete game.found.regen;game.hero.calc();game.hero.hp=game.hero.hpMax;
  if(d.last){const away=cl((Date.now()-d.last)/1000,0,14400);
   if(away>90){const perMin=Math.ceil(10*Math.pow(1.2,game.si()-1));
    pendingOff={sec:away,gold:Math.ceil(perMin*(away/60)*.5),ham:Math.min(game.forge.cap,Math.floor(away/game.forge.regen))};}}
