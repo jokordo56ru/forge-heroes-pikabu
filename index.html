@@ -595,6 +595,8 @@ init(){if(this.ok)return;try{const A=window.AudioContext||window.webkitAudioCont
  this.sb=this.c.createGain();this.sb.gain.value=this.on?1:0;this.sb.connect(this.m);
  this.ok=true;this.next=this.c.currentTime+.1;setInterval(()=>this.sched(),90);}catch(e){}},
 set(v){this.on=v;if(this.ok){this.sb.gain.setTargetAtTime(v?1:0,this.c.currentTime,.02);this.mb.gain.setTargetAtTime(v?.3:0,this.c.currentTime,.05);}},
+pause(){if(this.ok&&this.c.state==='running')this.c.suspend().catch(()=>{});},
+resume(){if(this.ok&&this.c.state==='suspended'&&!document.hidden&&!adBusy)this.c.resume().catch(()=>{});},
 sched(){if(!this.ok)return;const a=this.c.currentTime+.3;while(this.next<a){if(this.on)this.ms(this.step,this.next);this.next+=this.mode==='boss'?.22:.32;this.step=(this.step+1)%16;}},
 mt(m,t,d,ty,v){const o=this.c.createOscillator(),g=this.c.createGain();o.type=ty;o.frequency.value=440*Math.pow(2,(m-69)/12);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+d);
@@ -1519,7 +1521,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   else{const n=this.wave>=3?4:3;for(let i=0;i<n;i++)this.enemies.push(new Enemy(this,false,i));
    UI.toast('Волна '+this.wave+'/'+this.waves+' · '+n+' врагов','info');}
   this.phase='fight';UI.stage();}
- update(dt){this.dt=dt;this.t+=dt;this.W=R.W;this.H=R.H;this.gy=R.gy;
+ update(dt){if(platformPaused)return;this.dt=dt;this.t+=dt;this.W=R.W;this.H=R.H;this.gy=R.gy;
   this.hero.attackRange=Math.max(R.stopBase+3*R.rankStep,R.bossStop)+70*R.normS;
   if(this.shake>0)this.shake=Math.max(0,this.shake-dt*22);if(this.flash>0)this.flash-=dt*2.2;
   if(this.anvilSq>0)this.anvilSq=Math.max(0,this.anvilSq-dt*5);if(this.forgeFlash>0)this.forgeFlash=Math.max(0,this.forgeFlash-dt*3);
@@ -1932,50 +1934,127 @@ function sellWorn(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.e
  game.checkQ();UI.close();if(game.tut===2&&game.forge.exp>=game.forge.need())UI.tutAdvance(3);UI.all();save();}
 /* ══════════ SAVE ══════════ */
 let pendingOff=null,resetting=false;
-function save(){if(resetting)return;try{const eq={};SLOTS.forEach(s=>{const i=game.hero.eq[s.id];if(i)eq[s.id]={slot:i.slot,tier:i.tier,il:i.il,name:i.name,val:i.val,atk:i.atk,hp:i.hp,subs:i.subs};});
- localStorage.setItem(KEY,JSON.stringify({v:6,hp:game.hero.hp,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
-  bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,tut:game.tut,
-  flv:game.forge.level,fexp:game.forge.exp,fham:game.forge.ham,fup:game.forge.up,eq,
-  auto:game.auto,sk:game.sk,pet:game.pet,autoCast:game.autoCast,speed:game.speed,snd:SND.on,last:Date.now()}));}catch(e){}}
-function load(){try{let raw=localStorage.getItem(KEY);
- if(!raw){const old=localStorage.getItem('forge_hero_v5');if(old){const o=JSON.parse(old);o.v=6;raw=JSON.stringify(o);}}
- if(!raw)return;const d=JSON.parse(raw);if(!d)return;
- game.gold=d.gold||0;game.cry=d.cry||0;game.cleared=d.cleared||0;game.worldNum=cl(d.world||1,1,10);game.stage=cl(d.stage||1,1,5);
- game.bossGate=!!d.bossGate;if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
- if(d.stats)for(const k in game.stats)if(typeof d.stats[k]==='number')game.stats[k]=d.stats[k];
- if(d.found)game.found=d.found;game.qi=d.qi||0;game.qdone=d.qdone||0;
- game.forge.level=cl(d.flv||1,1,FMAX);game.tut=Number.isInteger(d.tut)?cl(d.tut,0,4):((game.stats.forges>0||game.qdone>0||game.forge.level>1)?4:0);game.forge.exp=d.fexp||0;game.forge.ham=typeof d.fham==='number'?d.fham:12;
- if(d.fup&&d.fup.left>0)game.forge.up={left:d.fup.left,total:d.fup.total||d.fup.left};
- if(d.eq)SLOTS.forEach(s=>{if(d.eq[s.id]){const it=Item.load(d.eq[s.id]);it.tier=cl(it.tier,1,10);game.hero.eq[s.id]=it;}});
- if(d.auto)game.auto={on:false,paused:false,minTier:cl(d.auto.minTier||1,1,10),onlyHigh:d.auto.onlyHigh!==false};
- if(d.sk)game.sk={eq:Array.isArray(d.sk.eq)?d.sk.eq.filter(x=>byId(SKILLS,x)).slice(0,3):['heal'],cd:{}};
- SKILLS.forEach(s=>game.sk.cd[s.id]=0);
- game.pet=d.pet&&byId(PETS,d.pet)?d.pet:null;game.autoCast=!!d.autoCast;game.speed=d.speed===2?2:1;
- SND.on=d.snd!==false;
- game.forge.recalc(game);delete game.found.regen;game.hero.calc();game.hero.hp=cl(typeof d.hp==='number'?d.hp:game.hero.hp,0,game.hero.hpMax);
- if(d.last){const away=cl((Date.now()-d.last)/1000,0,14400);
-  if(away>90){const perMin=Math.ceil(10*Math.pow(1.2,game.si()-1));
-   pendingOff={sec:away,gold:Math.ceil(perMin*(away/60)*.5),ham:Math.min(game.forge.cap,Math.floor(away/game.forge.regen))};}}
-}catch(e){}}
-window.addEventListener('beforeunload',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+let platformSDK=null,cloudSaveData=null,cloudDirty=false,platformPaused=false,adBusy=false,adShowing=false;
+let fullscreenClock=0,fullscreenRetryAt=0;
+function updatePlatformPause(){
+ platformPaused=!!document.hidden||adBusy;
+ if(platformPaused)SND.pause();else SND.resume();
+}
+async function flushCloud(){
+ if(!platformSDK||!platformSDK.storage||!cloudDirty)return;
+ cloudDirty=false;
+ try{const result=await platformSDK.storage.flush();if(!result||!result.success){cloudDirty=true;console.warn('Pikabu cloud save failed:',result&&result.reason);}}
+ catch(e){cloudDirty=true;console.warn('Pikabu cloud save error:',e);}
+}
+async function initPikabu(){
+ try{
+  if(!window.PkbSDK){
+   await new Promise(resolve=>{
+    let done=false;const finish=()=>{if(done)return;done=true;resolve();};
+    const tag=document.createElement('script');tag.src='https://games.pikabu.ru/sdk/sdk.js';tag.async=true;
+    tag.onload=finish;tag.onerror=finish;document.head.appendChild(tag);setTimeout(finish,4000);
+   });
+  }
+  if(window.PkbSDK&&typeof window.PkbSDK.init==='function'){
+   platformSDK=await window.PkbSDK.init();
+   if(platformSDK&&platformSDK.storage){
+    const cloud=platformSDK.storage.get(KEY);
+    if(cloud&&typeof cloud==='object')cloudSaveData=cloud;
+   }
+   if(platformSDK&&typeof platformSDK.on==='function'){
+    platformSDK.on('storageSaveError',reason=>{
+     console.warn('Pikabu storageSaveError:',reason);
+     if(reason==='REVISION_CONFLICT')UI.toast('Облачное сохранение изменилось в другой вкладке. Перезагрузите игру.','bad');
+     else UI.toast('Не удалось синхронизировать облачное сохранение','bad');
+    });
+   }
+  }
+ }catch(e){platformSDK=null;console.warn('Pikabu SDK unavailable; local save mode enabled:',e);}
+ return platformSDK;
+}
+function save(){
+ if(resetting)return;
+ try{
+  const eq={};SLOTS.forEach(s=>{const i=game.hero.eq[s.id];if(i)eq[s.id]={slot:i.slot,tier:i.tier,il:i.il,name:i.name,val:i.val,atk:i.atk,hp:i.hp,subs:i.subs};});
+  const data={v:6,hp:game.hero.hp,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
+   bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,tut:game.tut,
+   flv:game.forge.level,fexp:game.forge.exp,fham:game.forge.ham,fup:game.forge.up,eq,
+   auto:game.auto,sk:game.sk,pet:game.pet,autoCast:game.autoCast,speed:game.speed,snd:SND.on,last:Date.now()};
+  localStorage.setItem(KEY,JSON.stringify(data));
+  if(platformSDK&&platformSDK.storage){platformSDK.storage.set(KEY,data);cloudDirty=true;}
+ }catch(e){console.warn('Save failed:',e);}
+}
+function load(){
+ try{
+  let raw=cloudSaveData?JSON.stringify(cloudSaveData):localStorage.getItem(KEY);
+  if(!raw){const old=localStorage.getItem('forge_hero_v5');if(old){const o=JSON.parse(old);o.v=6;raw=JSON.stringify(o);}}
+  if(!raw)return;const d=JSON.parse(raw);if(!d)return;
+  game.gold=d.gold||0;game.cry=d.cry||0;game.cleared=d.cleared||0;game.worldNum=cl(d.world||1,1,10);game.stage=cl(d.stage||1,1,5);
+  game.bossGate=!!d.bossGate;if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
+  if(d.stats)for(const k in game.stats)if(typeof d.stats[k]==='number')game.stats[k]=d.stats[k];
+  if(d.found)game.found=d.found;game.qi=d.qi||0;game.qdone=d.qdone||0;
+  game.forge.level=cl(d.flv||1,1,FMAX);game.tut=Number.isInteger(d.tut)?cl(d.tut,0,4):((game.stats.forges>0||game.qdone>0||game.forge.level>1)?4:0);game.forge.exp=d.fexp||0;game.forge.ham=typeof d.fham==='number'?d.fham:12;
+  if(d.fup&&d.fup.left>0)game.forge.up={left:d.fup.left,total:d.fup.total||d.fup.left};
+  if(d.eq)SLOTS.forEach(s=>{if(d.eq[s.id]){const it=Item.load(d.eq[s.id]);it.tier=cl(it.tier,1,10);game.hero.eq[s.id]=it;}});
+  if(d.auto)game.auto={on:false,paused:false,minTier:cl(d.auto.minTier||1,1,10),onlyHigh:d.auto.onlyHigh!==false};
+  if(d.sk)game.sk={eq:Array.isArray(d.sk.eq)?d.sk.eq.filter(x=>byId(SKILLS,x)).slice(0,3):['heal'],cd:{}};
+  SKILLS.forEach(s=>game.sk.cd[s.id]=0);
+  game.pet=d.pet&&byId(PETS,d.pet)?d.pet:null;game.autoCast=!!d.autoCast;game.speed=d.speed===2?2:1;
+  SND.on=d.snd!==false;
+  game.forge.recalc(game);delete game.found.regen;game.hero.calc();game.hero.hp=cl(typeof d.hp==='number'?d.hp:game.hero.hp,0,game.hero.hpMax);
+  if(d.last){const away=cl((Date.now()-d.last)/1000,0,14400);
+   if(away>90){const perMin=Math.ceil(10*Math.pow(1.2,game.si()-1));
+    pendingOff={sec:away,gold:Math.ceil(perMin*(away/60)*.5),ham:Math.min(game.forge.cap,Math.floor(away/game.forge.regen))};}}
+ }catch(e){console.warn('Load failed:',e);}
+}
+window.addEventListener('beforeunload',()=>{save();flushCloud();});
+window.addEventListener('pagehide',()=>{save();flushCloud();});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){updatePlatformPause();save();flushCloud();}
+ else updatePlatformPause();
+});
+async function maybeShowFullscreenAd(dt){
+ if(!platformSDK||!platformSDK.ads||!platformSDK.ads.fullscreen||!platformSDK.ads.fullscreen.isSupported)return;
+ if(document.hidden||platformPaused||adShowing||game.modal||game.tut<4)return;
+ fullscreenClock=Math.min(120,fullscreenClock+dt);
+ if(fullscreenClock<120||!['gap','clear'].includes(game.phase)||performance.now()<fullscreenRetryAt)return;
+ adShowing=true;
+ try{
+  const ad=platformSDK.ads.fullscreen;
+  if(!await ad.canShow()){fullscreenRetryAt=performance.now()+10000;return;}
+  adBusy=true;updatePlatformPause();
+  const result=await ad.show();
+  if(result&&result.rendered){fullscreenClock=0;fullscreenRetryAt=0;}
+  else fullscreenRetryAt=performance.now()+10000;
+ }catch(e){fullscreenRetryAt=performance.now()+10000;console.warn('Fullscreen ad failed:',e);}
+ finally{adBusy=false;adShowing=false;updatePlatformPause();}
+}
 /* ══════════ BOOT ══════════ */
 function fit(){R.fit();game.W=R.W;game.H=R.H;game.gy=R.gy;game.hero.x=R.heroX;
  game.hero.attackRange=Math.max(R.stopBase+3*R.rankStep,R.bossStop)+70*R.normS;
  for(const e of game.enemies)e.anchor();}
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>setTimeout(fit,160));
-UI.init();load();fit();UI.audio();
-$('#spd').textContent=game.speed+'×';$('#spd').classList.toggle('on',game.speed===2);
-UI.all();game.begin();
-if(pendingOff){game.gold+=pendingOff.gold;game.forge.give(pendingOff.ham);UI.all();
- UI.offline(pendingOff.sec,pendingOff.gold,pendingOff.ham);pendingOff=null;}
-else if(game.tut<4)UI.tutRender();else if(game.qdone===0)UI.toast('Куйте снаряжение — голый герой не выживет в волне','quest');
-let prev=performance.now(),err=false;
-function loop(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;
- try{for(let i=0;i<game.speed;i++)game.update(dt);game.draw();}
- catch(e){if(!err){err=true;console.error(e);}}
- requestAnimationFrame(loop);}
-requestAnimationFrame(loop);
+async function bootGame(){
+ await initPikabu();
+ UI.init();load();fit();UI.audio();updatePlatformPause();
+ $('#spd').textContent=game.speed+'×';$('#spd').classList.toggle('on',game.speed===2);
+ UI.all();game.begin();
+ if(platformSDK&&platformSDK.storage&&!cloudSaveData)save();
+ if(pendingOff){game.gold+=pendingOff.gold;game.forge.give(pendingOff.ham);UI.all();
+  UI.offline(pendingOff.sec,pendingOff.gold,pendingOff.ham);pendingOff=null;}
+ else if(game.tut<4)UI.tutRender();else if(game.qdone===0)UI.toast('Куйте снаряжение — голый герой не выживет в волне','quest');
+ if(platformSDK&&typeof platformSDK.gameStarted==='function')platformSDK.gameStarted();
+ let prev=performance.now(),err=false;
+ function loop(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;
+  try{
+   if(!platformPaused){for(let i=0;i<game.speed;i++)game.update(dt);if(!game.modal)maybeShowFullscreenAd(dt);}
+   game.draw();
+  }catch(e){if(!err){err=true;console.error(e);}}
+  requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
+}
+bootGame();
 </script>
 </body>
 </html>
