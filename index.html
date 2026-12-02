@@ -1271,7 +1271,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
   const cv=$('#cv');cv.width=Math.round(this.W*dp);cv.height=Math.round(this.H*dp);this.cx=cv.getContext('2d');this.cx.setTransform(dp,0,0,dp,0,0);
   this.gy=Math.round(this.H*.9);this.hz=Math.round(this.H*.7);
   const usable=Math.max(90,this.gy-108);
-  this.bossS=usable/100*.98;this.normS=this.bossS/1.55;this.heroS=this.normS*1.18*100/112;
+  this.bossS=usable/100*.98*.92;this.normS=this.bossS/1.55*.92;this.heroS=this.normS*1.18*100/112*.92;
   const hx=Math.max(66,Math.min(150,this.W*.2));
   this.stopBase=46*this.heroS+26*this.normS;
   this.bossStop=50*this.heroS+40*this.bossS;
@@ -1600,14 +1600,14 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   const b=Math.ceil(6*Math.pow(1.2,this.si()-1));this.gold+=b;this.hero.calc();
   UI.banner('ЭТАП ПРОЙДЕН',this.stage===4&&this.bossGate?'фармите и вызовите босса':'+'+fmt(b)+' золота');
   SND.play('clear');this.checkQ();UI.all();save();}
- timeout(){this.bossGate=true;this.stage=4;this.bossTime=0;this.enemies=[];
+ timeout(){this.bossGate=true;this.stage=4;this.bossTime=0;this.enemies=[];this.hero.hp=this.hero.hpMax;
   $('#veilT').textContent='ВРЕМЯ ВЫШЛО';$('#veilS').textContent='Босс не убит за 30 секунд. Не хватает урона! Фармите '+this.worldNum+'-4 и куйте оружие.';
   this.phase='dead';this.deadT=2.4;$('#veil').classList.add('show');SND.play('fail');SND.mode='calm';UI.boss(null);UI.stage();save();}
  die(){if(this.stage===5){this.bossGate=true;this.stage=4;this.bossTime=0;
    $('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Босс слишком силён. Фармите этап '+this.worldNum+'-4 и куйте снаряжение.';}
   else if(this.stage>1){this.stage--;$('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Отступление на этап '+this.worldNum+'-'+this.stage+' для фарма и ковки.';}
   else{$('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Возрождение на этапе 1-1. Выкуйте экипировку!';}
-  this.enemies=[];this.phase='dead';this.deadT=2.2;$('#veil').classList.add('show');SND.play('death');SND.mode='calm';UI.boss(null);UI.stage();save();}
+  this.hero.hp=this.hero.hpMax;this.enemies=[];this.phase='dead';this.deadT=2.2;$('#veil').classList.add('show');SND.play('death');SND.mode='calm';UI.boss(null);UI.stage();save();}
  hitHero(atk,boss){if(this.phase!=='fight')return;let d=Math.max(1,Math.round(atk*rnd(.9,1.1)));
   const bl=Math.random()*100<this.hero.block;if(bl)d=Math.max(1,Math.round(d*.3));
   this.hero.hp-=d;this.hero.hurt=.24;this.hero.recoil=.34;this.shake+=boss?5.5:2.2;
