@@ -1685,7 +1685,7 @@ const UI={tiles:{},soft:false,tkT:0,
   for(const k in UPG){const u=UPG[k],lv=game.up[k],c=Math.ceil(u.base*Math.pow(u.g,lv));
    let ex=k==='bellows'?' · '+game.forge.regen.toFixed(2)+'с':k==='vault'?' · запас '+game.forge.cap:'';
    h+='<div class="card"><span class="ci">'+ic(u.ic)+'</span><div class="ct"><b>'+u.n+' <em>'+lv+'</em></b><span>'+u.d+ex+'</span></div><button class="buy" data-u="'+k+'" data-c="'+c+'">'+fmt(c)+ic('coin')+'</button></div>';}
-  h+='<div class="note">Молотки: +1 раз в '+game.forge.regen.toFixed(1)+'с до запаса '+game.forge.cap+ +2 за врага, +8 за босса. Награды за цели могут поднимать запас выше лимита.<br>Волны по 3–4 врага бьют группой — используйте <b>навык Исцеление</b>, <b>Вампиризм</b> на оружии и <b>Блок</b>.<br>Босс убивается за <b>30 секунд</b>, иначе поражение.</div>'+
+  h+='<div class="note">Молотки: +1 раз в '+game.forge.regen.toFixed(1)+'с до запаса '+game.forge.cap+', +2 за врага, +8 за босса. Награды за цели могут поднимать запас выше лимита.<br>Волны по 3–4 врага бьют группой — используйте <b>навык Исцеление</b>, <b>Вампиризм</b> на оружии и <b>Блок</b>.<br>Босс убивается за <b>30 секунд</b>, иначе поражение.</div>'+
    '<button class="buy cb" id="pathB" style="width:100%;justify-content:center">'+ic('map')+'ПУТЬ ЭПОХ · 10 ТИРОВ</button>';
   $('#p-up').innerHTML=h;$$('#p-up .buy[data-u]').forEach(b=>b.onclick=()=>{
    const k=b.dataset.u,c=Number(b.dataset.c);if(game.gold<c){UI.toast('Не хватает золота','bad');return;}
