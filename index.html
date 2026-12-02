@@ -35,7 +35,7 @@ box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #ticker .tk.quest{color:#a8e6a0;border-color:rgba(99,209,92,.45)}
 #ticker .tk.epic{color:#ffb43c;border-color:rgba(255,180,60,.5)}
 #ticker .tk.info{color:#a8d8ff;border-color:rgba(72,169,255,.4)}
-/* ── ARENA 52% ── */
+#arena{position:relative;flex:0 0 42%;min-height:0;overflow:hidden;border-bottom:3px solid var(--ink);background:#7fc7ef}
 #arena{position:relative;flex:0 0 52%;min-height:0;overflow:hidden;border-bottom:3px solid var(--ink);background:#7fc7ef}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #arena::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(130% 100% at 50% 48%,transparent 56%,rgba(36,26,51,.44))}
@@ -116,7 +116,7 @@ border:2.5px solid var(--ink);color:#fff;background:linear-gradient(180deg,#8a52
 background:linear-gradient(180deg,#6b4c96,#452f63);color:var(--dim);box-shadow:0 4px 0 var(--ink)}
 #ac.on{background:linear-gradient(180deg,#9fe89a,#3f9e44);color:#123a10}
 #ac:active{transform:translateY(3px);box-shadow:none}
-/* ── FORGE 48% ── */
+#forge{flex:1 1 48%;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#573d7c,#452f63 40%,#33234a)}
 #forge{flex:1 1 48%;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#573d7c,#452f63 40%,#33234a)}
 #res{display:flex;align-items:center;gap:5px;padding:6px 8px;background:linear-gradient(180deg,#6b4c96,#452f63);border-bottom:3px solid var(--ink)}
 .rs{position:relative;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:12px;background:linear-gradient(180deg,#33234a,#241a33);border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
@@ -126,7 +126,7 @@ background:linear-gradient(180deg,#6b4c96,#452f63);color:var(--dim);box-shadow:0
 #hamR{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--gold))}
 #lvlChip{margin-left:auto;display:flex;align-items:center;gap:4px;font-family:var(--d);font-size:9px;color:var(--sand);padding:5px 8px;border-radius:12px;background:linear-gradient(180deg,#33234a,#241a33);border:2.5px solid var(--ink)}
 #lvlChip .ic{color:var(--amber);font-size:14px}
-#aRow{display:flex;gap:6px;padding:6px 8px 3px}
+#aRow{display:flex;flex:0 0 auto;gap:6px;padding:6px 8px 3px}
 #fWrap{position:relative;flex:1;min-width:0;height:126px;border-radius:15px;border:3px solid var(--ink);overflow:hidden;box-shadow:0 4px 0 var(--ink);background:#2a1c30}
 #fcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #chance{position:absolute;top:5px;right:5px;z-index:3;width:26px;height:26px;border-radius:50%;cursor:pointer;font-family:var(--d);font-size:13px;font-style:italic;
@@ -165,7 +165,7 @@ background:linear-gradient(180deg,#ffe79a,#ffb43c 42%,#ff7d2e);box-shadow:0 5px 
 #gear{height:25px;border-radius:11px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--ink);
 background:linear-gradient(180deg,#6b4c96,#452f63);color:var(--sand);box-shadow:0 3px 0 var(--ink);transition:transform .25s}
 #gear:hover{transform:rotate(45deg)}#gear:disabled{filter:grayscale(.85) brightness(.6)}
-#slots{padding:4px 8px 2px;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#slots{flex:0 0 auto;padding:4px 8px 2px;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .tile{position:relative;height:58px;border-radius:13px;cursor:pointer;border:2.5px solid var(--ink);overflow:hidden;
 background:linear-gradient(180deg,#6b4c96,#3d2a56);box-shadow:0 3px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .12s}
 .tile:hover{transform:translateY(-2px)}
@@ -185,7 +185,7 @@ background:repeating-linear-gradient(45deg,rgba(24,20,37,.78) 0 7px,rgba(58,42,7
 .tile.t10{--tg:rgba(255,212,81,.9);animation:t10g 2.4s linear infinite}
 @keyframes t10g{0%,100%{filter:hue-rotate(0)}50%{filter:hue-rotate(32deg)}}
 .tile.pop{animation:pi .5s cubic-bezier(.2,2.3,.4,1)}@keyframes pi{0%{transform:scale(.5) rotate(-8deg)}100%{transform:scale(1)}}
-#tabs{display:flex;gap:3px;padding:0 8px;border-bottom:3px solid var(--ink);background:linear-gradient(180deg,#452f63,#33234a);overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--amber) #33234a}
+#tabs{flex:0 0 auto;display:flex;gap:3px;padding:0 8px;border-bottom:3px solid var(--ink);background:linear-gradient(180deg,#452f63,#33234a);overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--amber) #33234a}
 #tabs::-webkit-scrollbar{height:5px}#tabs::-webkit-scrollbar-track{background:#241a33}#tabs::-webkit-scrollbar-thumb{border-radius:3px;background:var(--amber)}
 .tab{flex:1;min-width:76px;position:relative;background:none;border:none;cursor:pointer;padding:8px 4px 7px;font-family:var(--d);font-size:9.5px;color:#a897bd;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
 .tab .ic{font-size:13px}
@@ -193,7 +193,7 @@ background:repeating-linear-gradient(45deg,rgba(24,20,37,.78) 0 7px,rgba(58,42,7
 .tab.on{color:var(--gold)}.tab.on::after{transform:scaleX(1)}
 .tab .dot{position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--leaf);border:1.5px solid var(--ink);display:none}
 .tab .dot.show{display:block;animation:bl 1.2s ease-in-out infinite}
-#panels{position:relative;flex:1;min-height:0}
+#panels{position:relative;flex:1 1 0;min-height:116px}
 .pn{position:absolute;inset:0;display:none;overflow-y:auto;padding:8px 9px 16px;scrollbar-width:thin;scrollbar-color:var(--amber) #241a33}
 .pn::-webkit-scrollbar{width:10px}.pn::-webkit-scrollbar-track{background:#241a33;border-radius:5px}
 .pn::-webkit-scrollbar-thumb{border-radius:5px;border:2px solid #241a33;background:linear-gradient(180deg,var(--gold),var(--orange))}
@@ -328,7 +328,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
 @media(max-width:680px){#app{width:100vw;border-radius:0;border-left:none;border-right:none;border-top:none;border-bottom:none;box-shadow:none}}
 @media(max-width:430px){#lvlChip{display:none}#fSide{width:154px}.sk{min-width:80px}.sk span{font-size:8px;max-width:46px}#slots{grid-template-columns:repeat(3,1fr)}
 .tb{width:30px;font-size:14px}#eraN{font-size:11px}#pow{font-size:12px;padding:0 8px}}
-@media(max-height:700px){.tile{height:50px}.tile .lb{display:none}#fWrap{height:104px}#doForge{min-height:44px}#qTxt{font-size:9px}}
+@media(max-height:760px){#arena{flex-basis:38%}#res{padding:4px 6px}.rs{padding:3px 6px}.tile{height:48px}.tile .lb{display:none}#fWrap{height:100px}#doForge{min-height:42px}#qTxt{font-size:9px}#panels{min-height:104px}}@media(max-height:580px){#arena{flex-basis:34%}#aRow{padding-top:3px}#fWrap{height:82px}#slots{padding-top:2px}.tile{height:42px}#tabs .tab{padding-top:5px;padding-bottom:5px}#panels{min-height:92px}}
 .tut{position:absolute;z-index:18;left:50%;right:auto;width:min(calc(100vw - 20px),640px);transform:translateX(-50%);bottom:10px;padding:11px 13px;border:2px solid #ffd451;border-radius:14px;background:linear-gradient(145deg,rgba(49,34,69,.98),rgba(27,20,40,.98));box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;gap:10px}.tut[hidden]{display:none}.tut .tn{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#241a33;font:800 14px var(--b)}.tut .tc{flex:1;min-width:0}.tut .tt{font:800 12px var(--b);color:#ffd451;margin-bottom:3px}.tut .td{font:600 11px/1.35 var(--b);color:#fff6e4}.tut .ts{border:1px solid rgba(255,255,255,.25);border-radius:8px;background:#49345f;color:#c6b2dc;padding:6px 8px;font:700 9px var(--b);white-space:nowrap}.tut-focus{position:relative!important;z-index:19!important;outline:3px solid #ffd451!important;outline-offset:3px!important;animation:tutPulse 1.15s ease-in-out infinite alternate}@keyframes tutPulse{from{outline-color:#ffb43c;outline-offset:2px}to{outline-color:#fff0a0;outline-offset:5px}}\n</style>
 </head>
 <body>
@@ -583,7 +583,7 @@ const QUESTS=[
 {t:'Выковать Divine-предмет',ty:'tier',g:10,r:{gold:120000,cry:300}}];
 const KEY='forge_hero_v6',FMAX=35;
 /* ── BALANCE: 1-3 passable with 2–3 tier-1 items, wall at boss 1-5 ── */
-const MHP=30,MATK=3.2,HG=1.26,AG=1.22,BHP=5.5,BATK=3.0,BTIME=30;
+const MHP=30,MATK=3.2,HG=1.30,AG=1.25,BHP=6.0,BATK=3.2,BTIME=30;
 const ARTH={boar:80,orc:104,mage:100,knight:104,robot:100,demon:100};
 /* ══════════ ART HELPERS ══════════ */
 const INK='#161224';
@@ -1093,7 +1093,7 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
   if(this.buffT>0){this.buffT-=dt;if(this.buffT<=0)this.buff=0;}
   if(this.swing>0){this.swing+=dt/.34;if(this.swing>=1)this.swing=0;}
   if(this.regen>0)this.hp=Math.min(this.hpMax,this.hp+this.hpMax*this.regen/100*dt);
-  const p=this.g.phase;if(p==='run'||p==='gap'||p==='clear')this.hp=Math.min(this.hpMax,this.hp+this.hpMax*.05*dt);}}
+  const p=this.g.phase;if(p==='run'||p==='gap'||p==='clear')this.hp=Math.min(this.hpMax,this.hp+this.hpMax*.015*dt);}}
 /* ══════════ ENEMY ══════════ */
 class Enemy{constructor(g,boss,idx){this.g=g;this.boss=boss;this.idx=idx;
   const si=g.si(),w=g.world(),mh=MHP*Math.pow(HG,si-1),ma=MATK*Math.pow(AG,si-1);
