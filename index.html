@@ -329,7 +329,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
 @media(max-width:430px){#lvlChip{display:none}#fSide{width:154px}.sk{min-width:80px}.sk span{font-size:8px;max-width:46px}#slots{grid-template-columns:repeat(3,1fr)}
 .tb{width:30px;font-size:14px}#eraN{font-size:11px}#pow{font-size:12px;padding:0 8px}}
 @media(max-height:700px){.tile{height:50px}.tile .lb{display:none}#fWrap{height:104px}#doForge{min-height:44px}#qTxt{font-size:9px}}
-</style>
+.tut{position:absolute;z-index:18;left:10px;right:10px;bottom:10px;padding:11px 13px;border:2px solid #ffd451;border-radius:14px;background:linear-gradient(145deg,rgba(49,34,69,.98),rgba(27,20,40,.98));box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;gap:10px}.tut[hidden]{display:none}.tut .tn{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#241a33;font:800 14px var(--b)}.tut .tc{flex:1;min-width:0}.tut .tt{font:800 12px var(--b);color:#ffd451;margin-bottom:3px}.tut .td{font:600 11px/1.35 var(--b);color:#fff6e4}.tut .ts{border:1px solid rgba(255,255,255,.25);border-radius:8px;background:#49345f;color:#c6b2dc;padding:6px 8px;font:700 9px var(--b);white-space:nowrap}.tut-focus{position:relative!important;z-index:19!important;outline:3px solid #ffd451!important;outline-offset:3px!important;animation:tutPulse 1.15s ease-in-out infinite alternate}@keyframes tutPulse{from{outline-color:#ffb43c;outline-offset:2px}to{outline-color:#fff0a0;outline-offset:5px}}\n</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="ico"></defs></svg>
@@ -391,6 +391,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
   </div>
 </section>
 </main>
+<div id="tut" class="tut" hidden><div class="tn" id="tutN">1</div><div class="tc"><div class="tt" id="tutT"></div><div class="td" id="tutD"></div></div><button class="ts" id="tutSkip" type="button">Пропустить</button></div>
 <div id="scrim"><div id="modal"><div id="mT"></div><div id="mB"></div></div></div>
 <script>
 'use strict';
@@ -1327,7 +1328,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
   if(g.flash>0){c.save();c.globalAlpha=Math.min(.5,g.flash*.5);c.fillStyle=g.flashC;c.fillRect(0,0,this.W,this.H);c.restore();}
   c.restore();if(this.fx)this.forgeScene(this.fx,g);}};
 /* ══════════ GAME ══════════ */
-class Game{constructor(){this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
+class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
   this.up={bellows:0,vault:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
@@ -1481,7 +1482,7 @@ class Game{constructor(){this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;t
   this.forge.ham--;this.pending=Item.roll(this);this.fAuto=!!auto;
   const iv=auto?this.autoInt():1.05;this.fCycle=iv;this.fImpact=iv*.34;this.fResolve=iv*.57;
   this.fT=.001;this.fHit=false;this.fShown=false;if(!auto)SND.play('swing');}
- impact(){this.stats.forges++;SND.play('clang');this.shake=Math.max(this.shake,this.fAuto?1:2);this.anvilSq=1;this.forgeFlash=1;
+ impact(){this.stats.forges++;if(this.tut===0)UI.tutAdvance(1);SND.play('clang');this.shake=Math.max(this.shake,this.fAuto?1:2);this.anvilSq=1;this.forgeFlash=1;
   const hp=R.hit(),n=this.fAuto?11:26;
   for(let i=0;i<n;i++){const a=rnd(-Math.PI,0),sp=rnd(80,320);
    this.spark(new P({x:hp.x+rnd(-10,10),y:hp.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:540,life:rnd(.3,.78),size:rnd(1.7,3.6),col:i%3?'#ffd451':'#ff7d2e'}));}
@@ -1504,7 +1505,7 @@ class Game{constructor(){this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;t
   if(f.up){UI.speedMenu();return;}
   if(f.exp<f.need()){UI.toast('Заполните опыт переплавкой вещей','bad');return;}
   const c=f.cost();if(this.gold<c){UI.toast('Не хватает золота — фармите врагов','bad');return;}
-  this.gold-=c;const tm=f.time(this);f.up={left:tm,total:tm};SND.play('buy');UI.toast('Улучшение запущено: '+hms(tm),'info');UI.all();save();}
+  this.gold-=c;const tm=f.time(this);f.up={left:tm,total:tm};SND.play('buy');UI.toast('Улучшение запущено: '+hms(tm),'info');if(this.tut===3)UI.tutAdvance(4);UI.all();save();}
  speedUp(){const f=this.forge;if(!f.up)return;const c=Math.max(1,Math.ceil(f.up.left/10));
   if(this.cry<c){UI.toast('Нужно '+c+' кристаллов','bad');return;}this.cry-=c;f.up.left=0;SND.play('up');UI.close();UI.all();save();}
  callBoss(){if(this.stage===5)return;this.stage=5;this.begin();}
@@ -1529,7 +1530,7 @@ const UI={tiles:{},soft:false,tkT:0,
  init(){SLOTS.forEach(s=>{const d=document.createElement('div');d.className='tile';
   d.innerHTML='<span class="gl"></span><span class="in"></span><span class="art"></span><span class="tr"></span><span class="lv"></span><span class="lb">'+s.n+'</span><span class="lock"></span>';
   d.onclick=()=>this.slotTap(s.id);$('#slots').appendChild(d);this.tiles[s.id]=d;});
-  $('#doForge').onclick=()=>game.doForge(false);$('#up').onclick=()=>game.startUp();$('#chance').onclick=()=>this.chanceMenu();
+  $('#doForge').onclick=()=>game.doForge(false);$('#up').onclick=()=>game.startUp();$('#tutSkip').onclick=()=>this.tutSkip();$('#chance').onclick=()=>this.chanceMenu();
   $('#quest').onclick=()=>this.tab('quest');$('#gateB').onclick=()=>game.callBoss();
   $('#gateB').innerHTML=ic('boss')+'<span id="gateBT">БОСС</span>';
   $('#snd').innerHTML=ic('sound');$('#rst').innerHTML=ic('reset');$('#path').innerHTML=ic('map');
@@ -1551,6 +1552,9 @@ const UI={tiles:{},soft:false,tkT:0,
    else if(e.code==='KeyA')$('#auto').click();else if(e.code==='KeyI')this.chanceMenu();
    else if(e.code==='KeyB'&&game.bossGate)game.callBoss();});
   let ph='';for(let i=0;i<5;i++)ph+='<i></i>';$('#pips').innerHTML=ph;},
+ tutRender(){const el=$('#tut');if(!el)return;const n=game.tut;if(n>=4){el.hidden=true;$('.tut-focus').forEach(x=>x.classList.remove('tut-focus'));return;}const data=[['ШАГ 1 ИЗ 4 · ПЕРВАЯ КОВКА','Нажмите «КОВАТЬ». Молот расходуется, а кузница создаёт случайный предмет.'],['ШАГ 2 ИЗ 4 · ЭКИПИРОВКА','В окне сравнения нажмите «НАДЕТЬ». Экипировка усиливает героя в автоматическом бою.'],['ШАГ 3 ИЗ 4 · ПЕРЕПЛАВКА','Переплавляйте лишние вещи: это даёт золото и опыт кузнице.'],['ШАГ 4 ИЗ 4 · УЛУЧШЕНИЕ','Когда шкала опыта заполнится и хватит золота, нажмите «УЛУЧШИТЬ».']][n];el.hidden=false;$('#tutN').textContent=n+1;$('#tutT').textContent=data[0];$('#tutD').textContent=data[1];$('.tut-focus').forEach(x=>x.classList.remove('tut-focus'));const target=n===0?$('#doForge'):n===1?$('#slots'):n===2?$('#slots'):$('#up');if(target)target.classList.add('tut-focus');if(n===2){const f=game.forge;$('#tutD').textContent='Опыт кузницы: '+Math.floor(f.exp)+'/'+f.need()+'. Нажмите на надетую вещь и переплавьте её; затем переплавляйте лишние предметы, пока шкала не заполнится.';}if(n===3){const f=game.forge;$('#tutD').textContent='Опыт: '+Math.floor(f.exp)+'/'+f.need()+' · золото: '+fmt(game.gold)+'/'+fmt(f.cost())+'. Когда оба ресурса будут готовы, нажмите «УЛУЧШИТЬ».';}},
+ tutAdvance(next){if(game.tut!==next-1)return;game.tut=next;this.tutRender();save();if(next===4)this.toast('Обучение завершено! Теперь вы знаете основы кузницы.','quest');else this.toast('Шаг '+next+' из 4 выполнен!','quest');},
+ tutSkip(){game.tut=4;this.tutRender();save();this.toast('Обучение пропущено. Удачной игры!','info');},
  audio(){const b=$('#snd');b.classList.toggle('on',SND.on);b.classList.toggle('off',!SND.on);b.innerHTML=ic(SND.on?'sound':'mute');},
  tab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.pn').forEach(p=>p.classList.remove('on'));
   $('#p-'+t).classList.add('on');SND.play('tick');
@@ -1586,7 +1590,7 @@ const UI={tiles:{},soft:false,tkT:0,
  dots(){$('#dotTeam').classList.toggle('show',(game.stats.bosses>=2&&!game.pet)||SKILLS.filter(s=>game.stats.bosses>=s.req).length>game.sk.eq.length);
   $('#dotQ').classList.toggle('show',game.qProg(game.quest())>=game.quest().g);},
  shakeF(){const b=$('#doForge');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');},
- all(){this.slotsDraw();this.upPanel();this.heroPanel();this.teamPanel();this.questPanel();this.res();this.dots();this.skillBar();this.stage();},
+ all(){this.slotsDraw();this.upPanel();this.heroPanel();this.teamPanel();this.questPanel();this.res();this.dots();this.skillBar();this.stage();this.tutRender();},
  res(){$('#vGold').textContent=fmt(game.gold);$('#vHam').textContent=Math.floor(game.forge.ham)+'/'+game.forge.cap;
   $('#vCry').textContent=fmt(game.cry);$('#vSmith').textContent='ЭПОХА '+game.worldNum;
   const f=game.forge;$('#aLvl').textContent='Кузница ур. '+f.level+' / '+FMAX;
@@ -1727,7 +1731,7 @@ const UI={tiles:{},soft:false,tkT:0,
    '</div>'+delta(it,old)+'<div class="mr"><button class="mb eq" id="bEq">'+ic('check')+'НАДЕТЬ</button>'+
    '<button class="mb sl" id="bSl">'+ic('flame')+fmt(it.val)+' · +'+it.exp()+' EXP</button></div>';
   $('#scrim').classList.add('show');fillCardArt([it,old]);
-  $('#bEq').onclick=()=>equip(it);$('#bSl').onclick=()=>sell(it);},
+  $('#bEq').onclick=()=>equip(it);$('#bSl').onclick=()=>sell(it);if(game.tut===1)$('#bSl').disabled=true;},
  info(it){game.modal=true;this.soft=true;$('#mT').textContent='СНАРЯЖЕНИЕ';
   $('#mB').innerHTML=itemCard(it,'',null)+'<div class="mr" style="margin-top:10px"><button class="mb sl" id="bSl">'+ic('flame')+fmt(it.val)+
    '</button><button class="mb gh" id="bCl">ЗАКРЫТЬ</button></div>';
@@ -1761,19 +1765,19 @@ function equip(it){const old=game.hero.eq[it.slot];
   UI.toast('Старый предмет переплавлен: +'+fmt(old.val)+' золота','gold');}
  game.hero.eq[it.slot]=it;game.hero.calc();UI.pop(it.slot);SND.play('equip');
  UI.toast('Надето: '+it.name+' [T'+it.tier+']',it.tier>=8?'epic':'info');
- game.checkQ();UI.close();UI.all();save();}
+ game.checkQ();UI.close();if(game.tut===1)UI.tutAdvance(2);UI.all();save();}
 function sell(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp());
  let m='Переплавлено: +'+fmt(it.val)+' золота, +'+it.exp()+' опыта';
  if(it.tier>=5){game.cry++;m+=', +1 кристалл';}
- SND.play('coin');UI.toast(m,it.tier>=5?'cry':'gold');game.checkQ();UI.close();UI.all();save();}
+ SND.play('coin');UI.toast(m,it.tier>=5?'cry':'gold');game.checkQ();UI.close();if(game.tut===2&&game.forge.exp>=game.forge.need())UI.tutAdvance(3);UI.all();save();}
 function sellWorn(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp());if(it.tier>=5)game.cry++;
  game.hero.eq[it.slot]=null;game.hero.calc();SND.play('coin');UI.toast('Переплавлено: +'+fmt(it.val)+' золота','gold');
- game.checkQ();UI.close();UI.all();save();}
+ game.checkQ();UI.close();if(game.tut===2&&game.forge.exp>=game.forge.need())UI.tutAdvance(3);UI.all();save();}
 /* ══════════ SAVE ══════════ */
 let pendingOff=null;
 function save(){try{const eq={};SLOTS.forEach(s=>{const i=game.hero.eq[s.id];if(i)eq[s.id]={slot:i.slot,tier:i.tier,il:i.il,name:i.name,val:i.val,atk:i.atk,hp:i.hp,subs:i.subs};});
  localStorage.setItem(KEY,JSON.stringify({v:6,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
-  bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,
+  bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,tut:game.tut,
   flv:game.forge.level,fexp:game.forge.exp,fham:game.forge.ham,fup:game.forge.up,eq,
   auto:game.auto,sk:game.sk,pet:game.pet,autoCast:game.autoCast,speed:game.speed,snd:SND.on,last:Date.now()}));}catch(e){}}
 function load(){try{let raw=localStorage.getItem(KEY);
@@ -1782,7 +1786,7 @@ function load(){try{let raw=localStorage.getItem(KEY);
  game.gold=d.gold||0;game.cry=d.cry||0;game.cleared=d.cleared||0;game.worldNum=cl(d.world||1,1,10);game.stage=cl(d.stage||1,1,5);
  game.bossGate=!!d.bossGate;if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
  if(d.stats)for(const k in game.stats)if(typeof d.stats[k]==='number')game.stats[k]=d.stats[k];
- if(d.found)game.found=d.found;game.qi=d.qi||0;game.qdone=d.qdone||0;
+ if(d.found)game.found=d.found;game.qi=d.qi||0;game.qdone=d.qdone||0;game.tut=Number.isInteger(d.tut)?cl(d.tut,0,4):((game.stats.forges>0||game.qdone>0||game.forge.level>1)?4:0);
  game.forge.level=cl(d.flv||1,1,FMAX);game.forge.exp=d.fexp||0;game.forge.ham=typeof d.fham==='number'?d.fham:12;
  if(d.fup&&d.fup.left>0)game.forge.up={left:d.fup.left,total:d.fup.total||d.fup.left};
  if(d.eq)SLOTS.forEach(s=>{if(d.eq[s.id]){const it=Item.load(d.eq[s.id]);it.tier=cl(it.tier,1,10);game.hero.eq[s.id]=it;}});
@@ -1808,7 +1812,7 @@ $('#spd').textContent=game.speed+'×';$('#spd').classList.toggle('on',game.speed
 UI.all();game.begin();
 if(pendingOff){game.gold+=pendingOff.gold;game.forge.give(pendingOff.ham);UI.all();
  UI.offline(pendingOff.sec,pendingOff.gold,pendingOff.ham);pendingOff=null;}
-else if(game.qdone===0)UI.toast('Куйте снаряжение — голый герой не выживет в волне','quest');
+else if(game.tut<4)UI.tutRender();else if(game.qdone===0)UI.toast('Куйте снаряжение — голый герой не выживет в волне','quest');
 let prev=performance.now(),err=false;
 function loop(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;
  try{for(let i=0;i<game.speed;i++)game.update(dt);game.draw();}
