@@ -1130,7 +1130,7 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
   this.double=Math.min(90,Math.round(dbl*10)/10);this.vamp=Math.min(60,Math.round(vamp*10)/10);
   this.block=Math.min(60,Math.round(block*10)/10);
   this.pow=Math.round(this.atk*20+this.hpMax*2);
-  if(this.hpMax>before)this.hp+=this.hpMax-before;this.hp=cl(this.hp,0,this.hpMax);}
+  this.hp=cl(this.hp,0,this.hpMax);}
  rate(){return .9*(1+this.aspd/100);}
  critM(){return 2+this.cdmg/100;}
  dmg(){return this.atk*(1+this.buff);}
@@ -1406,7 +1406,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
  target(){let best=null,bd=1e9;for(const e of this.enemies)if(e.alive&&!e.entering){const d=e.x-this.hero.x;if(d<bd){bd=d;best=e;}}return best;}
  bossRef(){for(const e of this.enemies)if(e.alive&&e.boss)return e;return null;}
  begin(){this.waves=this.stage===5?1:this.stage<=2?2:3;this.wave=0;this.enemies=[];this.shots.length=0;
-  this.phase='run';this.runT=1.2;this.bossTime=0;this.hero.hp=this.hero.hpMax;this.hero.atkT=.5;UI.stage();UI.boss(null);
+  this.phase='run';this.runT=1.2;this.bossTime=0;this.hero.atkT=.5;UI.stage();UI.boss(null);
   if(this.stage===5){UI.banner('БОСС '+this.worldNum+'-5',this.world().boss+' · 30 секунд');SND.play('roar');SND.mode='boss';this.shake=6;}
   else{UI.banner('ЭТАП '+this.worldNum+'-'+this.stage,this.world().n+' · '+this.waves+' волны');SND.mode='calm';}save();}
  spawn(){this.wave++;this.enemies=[];
@@ -1695,7 +1695,7 @@ const UI={tiles:{},soft:false,tkT:0,
   '<div class="st"><i>Здоровье</i><b>'+Math.ceil(h.hp)+'/'+fmt(h.hpMax)+'</b></div><div class="st"><i>Урон</i><b>'+fmt(h.atk)+'</b></div>'+
   '<div class="st"><i>Крит. шанс</i><b>'+h.crit+'%</b></div><div class="st"><i>Крит. урон</i><b>x'+h.critM().toFixed(2)+'</b></div>'+
   '<div class="st"><i>Скор. атаки</i><b>+'+h.aspd+'%</b></div><div class="st"><i>Двойной удар</i><b>'+h.double+'%</b></div>'+
-  '<div class="st"><i>Вампиризм</i><b>'+h.vamp+'%</b></div><div class="st"><i>Реген HP/с</i><b>'+h.regen+'%</b></div>'+
+  '<div class="st"><i>Вампиризм</i><b>'+h.vamp+'%</b></div>'+
   '<div class="st"><i>Шанс блока</i><b>'+h.block+'%</b></div></div>'+
   '<div class="card"><span class="ci">'+ic('boss')+'</span><div class="ct"><b>Босс '+game.worldNum+'-5: '+game.world().boss+'</b><span>Рекомендуемая мощь: <b style="color:#ffd451">'+fmt(rec)+'</b> · Ваша: <b style="color:'+(h.pow>=rec?'#a8e6a0':'#ff9a8a')+'">'+fmt(h.pow)+'</b></span></div></div>'+
   '<div class="note">Поковок: <b>'+game.stats.forges+'</b> · Переплавлено: <b>'+game.stats.sold+'</b> · Врагов: <b>'+game.stats.kills+'</b><br>Боссов: <b>'+game.stats.bosses+'</b> · Этапов: <b>'+game.cleared+'</b> · целей: <b>'+game.qdone+'</b></div>'+
@@ -1821,7 +1821,7 @@ function sellWorn(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.e
 /* ══════════ SAVE ══════════ */
 let pendingOff=null,resetting=false;
 function save(){if(resetting)return;try{const eq={};SLOTS.forEach(s=>{const i=game.hero.eq[s.id];if(i)eq[s.id]={slot:i.slot,tier:i.tier,il:i.il,name:i.name,val:i.val,atk:i.atk,hp:i.hp,subs:i.subs};});
- localStorage.setItem(KEY,JSON.stringify({v:6,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
+ localStorage.setItem(KEY,JSON.stringify({v:6,hp:game.hero.hp,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
   bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,tut:game.tut,
   flv:game.forge.level,fexp:game.forge.exp,fham:game.forge.ham,fup:game.forge.up,eq,
   auto:game.auto,sk:game.sk,pet:game.pet,autoCast:game.autoCast,speed:game.speed,snd:SND.on,last:Date.now()}));}catch(e){}}
@@ -1840,7 +1840,7 @@ function load(){try{let raw=localStorage.getItem(KEY);
  SKILLS.forEach(s=>game.sk.cd[s.id]=0);
  game.pet=d.pet&&byId(PETS,d.pet)?d.pet:null;game.autoCast=!!d.autoCast;game.speed=d.speed===2?2:1;
  SND.on=d.snd!==false;
- game.forge.recalc(game);delete game.found.regen;game.hero.calc();game.hero.hp=game.hero.hpMax;
+ game.forge.recalc(game);delete game.found.regen;game.hero.calc();game.hero.hp=cl(typeof d.hp==='number'?d.hp:game.hero.hp,0,game.hero.hpMax);
  if(d.last){const away=cl((Date.now()-d.last)/1000,0,14400);
   if(away>90){const perMin=Math.ceil(10*Math.pow(1.2,game.si()-1));
    pendingOff={sec:away,gold:Math.ceil(perMin*(away/60)*.5),ham:Math.min(game.forge.cap,Math.floor(away/game.forge.regen))};}}
