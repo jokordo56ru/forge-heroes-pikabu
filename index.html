@@ -402,7 +402,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
 #mainScreen #aCol{width:44px}
 #mainScreen #auto{font-size:9px}
 #mainScreen #gear{height:24px}
-#mainScreen #slots{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(54px,8.2vh,68px);gap:6px;padding:2px 0 5px}
+#mainScreen #slots{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(50px,7.2vh,62px);gap:5px;padding:2px 0 5px}
 #mainScreen .tile{height:clamp(54px,8.2vh,68px);min-height:54px}
 #mainScreen .tile .lb{font-size:clamp(8px,1.25vh,10px);line-height:1.15;padding:2px}
 #mainScreen .tile .lv,#mainScreen .tile .tr{font-size:9px}
@@ -450,20 +450,20 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
 /* ── FINAL VIEWPORT TUNING: compact gear art + wider battle view ── */
 #arena{flex-basis:46%!important;min-height:220px}
 #forge{flex-basis:54%!important}
-#mainScreen #slots{grid-auto-rows:clamp(50px,7.2vh,62px);gap:6px}
+#mainScreen #slots{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(50px,7.2vh,62px);gap:5px}
 #mainScreen .tile{height:clamp(50px,7.2vh,62px);min-height:50px}
 #mainScreen .tile canvas{width:clamp(36px,5vh,48px)!important;height:clamp(36px,5vh,48px)!important;max-width:30%;object-fit:contain}
 @media(max-width:430px){
  #arena{flex-basis:46%!important;min-height:205px}
  #forge{flex-basis:54%!important}
- #mainScreen #slots{grid-auto-rows:50px;gap:5px}
+ #mainScreen #slots{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:50px;gap:4px}
  #mainScreen .tile{height:50px;min-height:50px}
  #mainScreen .tile canvas{width:36px!important;height:36px!important}
 }
 @media(max-height:650px){
  #arena{flex-basis:44%!important;min-height:175px}
  #forge{flex-basis:56%!important}
- #mainScreen #slots{grid-auto-rows:46px}
+ #mainScreen #slots{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:46px;gap:4px}
  #mainScreen .tile{height:46px;min-height:46px}
  #mainScreen .tile canvas{width:34px!important;height:34px!important}
 }
@@ -682,11 +682,14 @@ const SUBS=[{k:'crit',n:'Шанс крита',max:12,d:1},{k:'cdmg',n:'Крит.
 const SM={};SUBS.forEach(s=>SM[s.k]=s);
 const SLOTS=[{id:'weapon',n:'Оружие',g:0,am:1,hm:.4,req:0,ic:'sword'},{id:'shield',n:'Щит',g:0,am:.35,hm:2,req:0,ic:'shield'},
 {id:'helm',n:'Шлем',g:0,am:.1,hm:2.6,req:0,ic:'helmet'},{id:'armor',n:'Броня',g:0,am:.08,hm:4,req:0,ic:'armor'},
+{id:'gloves',n:'Перчатки',g:2,am:.55,hm:.8,req:1,ic:'gloves'},{id:'boots',n:'Сапоги',g:2,am:.25,hm:2.4,req:2,ic:'boots'},
 {id:'ring',n:'Кольцо',g:2,am:.5,hm:.3,req:1,ic:'ring'},{id:'amulet',n:'Амулет',g:0,am:.4,hm:1,req:2,ic:'amulet'}];
 const NOUN={weapon:['Дубина','Двуручник','Секира','Карабин','Плазмоклин','Ионный клинок','Нейрокатана','Дезинтегратор','Клинок Бездны','Коса Творца'],
 shield:['Череп-щит','Тарч','Баклер','Бронещит','Орбитальный щит','Ионный барьер','Голо-барьер','Фазовый щит','Щит Бездны','Эгида'],
 helm:['Шлем','Топхельм','Треуголка','Каска','Скафандр','Ионный шлем','Нейровизор','Квант-корона','Рог Бездны','Венец'],
 armor:['Шкура','Латы','Камзол','Бронежилет','Скафандр','Ионный панцирь','Экзо-корпус','Квант-оболочка','Доспех Бездны','Облачение'],
+gloves:['Перчатки','Костяные рукавицы','Кожаные перчатки','Стальные перчатки','Штурмовые перчатки','Плазменные рукавицы','Ионные перчатки','Квантовые перчатки','Перчатки Бездны','Перчатки Творца'],
+boots:['Сапоги','Костяные сапоги','Кожаные сапоги','Стальные сапоги','Штурмовые сапоги','Плазменные сапоги','Ионные сапоги','Квантовые сапоги','Сапоги Бездны','Сапоги Творца'],
 ring:['Кольцо','Перстень','Печатка','Жетон','Орбиталь','Кольцо-пульсар','Имплант','Кварк-кольцо','Перстень Бездны','Печать Творца'],
 amulet:['Амулет','Реликварий','Дублон','Талисман','Маяк','Звёздный жетон','Нейрочип','Кварк','Сердце Бездны','Око Творца']};
 const ADJ=[['Костяной','Костяная','Костяные','Костяное'],['Стальной','Стальная','Стальные','Стальное'],['Пороховой','Пороховая','Пороховые','Пороховое'],
@@ -711,7 +714,7 @@ const QUESTS=[
 {t:'Улучшить кузницу до 2 ур.',ty:'flv',g:2,r:{ham:20}},
 {t:'Переплавить 5 предметов',ty:'sold',g:5,r:{gold:220}},
 {t:'Собрать вещь с Вампиризмом или Блоком',ty:'sust',g:1,r:{cry:15}},
-{t:'Одеть все 4 базовых слота',ty:'equip',g:4,r:{gold:320,ham:10}},
+{t:'Одеть все 4 стартовых слота',ty:'equip',g:4,r:{gold:320,ham:10}},
 {t:'Дойти до этапа 1-4',ty:'si',g:4,r:{ham:15}},
 {t:'Победить Босса 1-5',ty:'bosses',g:1,r:{gold:500,cry:10}},
 {t:'Включить авто-ковку',ty:'autoOn',g:1,r:{ham:20}},
@@ -1665,6 +1668,10 @@ function iconFor(slot,tier){const cv=document.createElement('canvas');cv.width=c
  else if(slot==='shield'){c.translate(0,16);drawShield(c,tier||1);}
  else if(slot==='helm'){c.translate(0,14);drawHelm(c,tier||1);}
  else if(slot==='armor'){c.translate(0,26);c.scale(.9,.9);drawArmor(c,tier||1);}
+ else if(slot==='gloves'){const col=tier?TIER[tier-1].m:'#a88ce0',edge=tier?TIER[tier-1].a:'#ffd451';c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=2.2;
+  [-1,1].forEach(side=>{c.save();c.translate(side*11,2);c.rotate(side*.12);c.beginPath();c.moveTo(-6,13);c.lineTo(-7,1);c.lineTo(-5,-10);c.lineTo(-2,-11);c.lineTo(0,-3);c.lineTo(2,-14);c.lineTo(5,-14);c.lineTo(6,-3);c.lineTo(8,-10);c.lineTo(11,-8);c.lineTo(9,8);c.lineTo(5,15);c.closePath();fillS(c,col,2);c.stroke();c.strokeStyle=edge;c.lineWidth=1.5;c.beginPath();c.moveTo(-5,7);c.lineTo(7,7);c.stroke();c.restore();});}
+ else if(slot==='boots'){const col=tier?TIER[tier-1].m:'#a88ce0',edge=tier?TIER[tier-1].a:'#ffd451';c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=2.4;
+  [-1,1].forEach(side=>{c.save();c.translate(side*12,0);c.beginPath();c.moveTo(-6,-14);c.lineTo(6,-14);c.lineTo(5,5);c.lineTo(11,10);c.lineTo(10,15);c.lineTo(-9,15);c.lineTo(-11,11);c.lineTo(-6,5);c.closePath();fillS(c,col,2);c.stroke();c.strokeStyle=edge;c.lineWidth=2;c.beginPath();c.moveTo(-8,12);c.lineTo(9,12);c.stroke();c.restore();});}
  else if(slot==='ring'){c.strokeStyle=tier?TIER[tier-1].a:'#ffd451';c.lineWidth=5;c.beginPath();c.arc(0,4,11,0,TAU);c.stroke();ol(c,2);
   c.beginPath();c.arc(0,4,13.5,0,TAU);c.stroke();c.beginPath();c.arc(0,4,8.5,0,TAU);c.stroke();
   c.fillStyle=tier?TIER[tier-1].c:'#2fc9bb';c.beginPath();c.moveTo(0,-14);c.lineTo(6,-7);c.lineTo(0,0);c.lineTo(-6,-7);c.closePath();fillS(c,c.fillStyle,2);}
