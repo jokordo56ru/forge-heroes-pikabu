@@ -2021,10 +2021,12 @@ document.addEventListener('visibilitychange',()=>{
 function updateRewardedButton(){
  const b=$('#rewardAd');if(!b)return;
  const ad=platformSDK&&platformSDK.ads&&platformSDK.ads.rewarded;
- b.style.display=ad&&ad.isSupported?'block':'none';
- const full=game.forge.ham>=game.forge.cap;
- b.disabled=!ad||!ad.isSupported||adBusy||full;
- b.textContent=full?'МОЛОТЫ ПОЛНЫ':'▶ РЕКЛАМА · +1 МОЛОТ';
+ const supported=!!(ad&&ad.isSupported),full=game.forge.ham>=game.forge.cap;
+ const display=supported?'block':'none',disabled=!supported||adBusy||full;
+ const label=full?'МОЛОТЫ ПОЛНЫ':'▶ РЕКЛАМА · +1 МОЛОТ';
+ if(b.style.display!==display)b.style.display=display;
+ if(b.disabled!==disabled)b.disabled=disabled;
+ if(b.textContent!==label)b.textContent=label;
 }
 async function showRewardedHammerAd(){
  const ad=platformSDK&&platformSDK.ads&&platformSDK.ads.rewarded;
