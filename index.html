@@ -1600,10 +1600,9 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   for(let i=0;i<8;i++)this.part(new P({x:cx+rnd(-12,12),y:cy+rnd(-10,10),vx:rnd(-130,150),vy:-rnd(140,260),g:620,life:rnd(.6,1),size:rnd(3.2,5),kind:'coin',rot:rnd(0,6),spin:rnd(6,13)}));
   for(let i=0;i<10;i++)this.part(new P({x:cx,y:cy,vx:rnd(-170,170),vy:rnd(-220,-40),g:430,life:rnd(.35,.7),size:rnd(2,4.2),col:i%2?e.art.m:'#fff6e4'}));
   this.part(new P({x:cx,y:cy,kind:'ring',life:.42,col:'#fff6e4'}));
-  this.stats.kills++;const gain=Math.ceil(e.gold*(1+this.hero.gold/100)*(this.relics.includes('coin')?1.05:1));this.gold+=gain;
-  this.part(new P({x:cx+34,y:this.gy-e.ph()*.7,vx:70,vy:-70,g:50,life:.55,size:12,col:'#ffd451',txt:'+'+fmt(gain),icon:'coin'}));
-  const hd=e.boss?(this.trialActive?0:8):2;if(hd)this.forge.give(hd);
-  this.part(new P({x:cx+40,y:this.gy-e.ph()*.5,vx:80,vy:-60,g:50,life:.55,size:12,col:'#ffb43c',txt:'+'+hd,icon:'ham'}));
+  if(!this.trialActive)this.stats.kills++;const gain=this.trialActive?0:Math.ceil(e.gold*(1+this.hero.gold/100)*(this.relics.includes('coin')?1.05:1));if(gain){this.gold+=gain;
+  this.part(new P({x:cx+34,y:this.gy-e.ph()*.7,vx:70,vy:-70,g:50,life:.55,size:12,col:'#ffd451',txt:'+'+fmt(gain),icon:'coin'}));}
+  const hd=e.boss?(this.trialActive?0:8):2;if(hd){this.forge.give(hd);this.part(new P({x:cx+40,y:this.gy-e.ph()*.5,vx:80,vy:-60,g:50,life:.55,size:12,col:'#ffb43c',txt:'+'+hd,icon:'ham'}));}
   if(e.boss&&!this.trialActive){this.stats.bosses++;this.bossGate=false;this.bossTime=0;const cr=3+this.worldNum*2+(this.relics.includes('seal')?1:0);this.cry+=cr;
    this.part(new P({x:cx-34,y:this.gy-e.ph()*.9,vx:-70,vy:-70,g:50,life:.6,size:12,col:'#7fe8dc',txt:'+'+cr,icon:'cry'}));
    UI.toast('Босс повержен! +'+cr+' кристаллов','cry');UI.boss(null);UI.unlocks();this.shake=9;}
