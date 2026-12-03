@@ -521,7 +521,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
           <button id="doForge"><span class="b">КОВАТЬ</span><span class="c"><svg class="ic"><use href="#i-hammer"/></svg>1 молот</span></button>
           <div id="aCol"><button id="auto">АВТО</button><button id="gear"><svg class="ic"><use href="#i-tech"/></svg></button></div>
         </div>
-        <button id="rewardAd" type="button" title="Посмотрите рекламу полностью и получите 1 молот">▶ РЕКЛАМА · +1 МОЛОТ</button>
+        <button id="rewardAd" type="button" title="Посмотрите рекламу полностью и получите 30 молотов">▶ РЕКЛАМА · +1 МОЛОТ</button>
       </div>
     </div>
     <div id="slots"></div>
@@ -2021,9 +2021,9 @@ document.addEventListener('visibilitychange',()=>{
 function updateRewardedButton(){
  const b=$('#rewardAd');if(!b)return;
  const ad=platformSDK&&platformSDK.ads&&platformSDK.ads.rewarded;
- const supported=!!(ad&&ad.isSupported),full=game.forge.ham>=game.forge.cap;
- const display=supported?'block':'none',disabled=!supported||adBusy||full;
- const label=full?'МОЛОТЫ ПОЛНЫ':'▶ РЕКЛАМА · +1 МОЛОТ';
+ const supported=!!(ad&&ad.isSupported);
+ const display=supported?'block':'none',disabled=!supported||adBusy;
+ const label='▶ РЕКЛАМА · +30 МОЛОТОВ';
  if(b.style.display!==display)b.style.display=display;
  if(b.disabled!==disabled)b.disabled=disabled;
  if(b.textContent!==label)b.textContent=label;
@@ -2031,16 +2031,16 @@ function updateRewardedButton(){
 async function showRewardedHammerAd(){
  const ad=platformSDK&&platformSDK.ads&&platformSDK.ads.rewarded;
  if(!ad||!ad.isSupported||adBusy){UI.toast('Реклама сейчас недоступна','bad');return;}
- if(game.forge.ham>=game.forge.cap){UI.toast('Запас молотов уже полный','info');return;}
+
  adBusy=true;updatePlatformPause();updateRewardedButton();
  let result=null;
  try{
   if(!await ad.canShow()){UI.toast('Реклама пока недоступна. Попробуйте позже','info');return;}
   result=await ad.show();
   if(result&&result.rendered&&result.reward===true){
-   game.forge.give(1);
+   game.forge.give(30,true);
    UI.all();save();await flushCloud();
-   UI.toast('+1 молот за просмотр рекламы','quest');
+   UI.toast('+30 молотов за просмотр рекламы','quest');
   }else if(result&&result.rendered){
    UI.toast('Ролик просмотрен не полностью — награда не выдана','info');
   }else{
