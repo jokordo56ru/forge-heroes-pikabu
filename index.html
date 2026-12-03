@@ -148,6 +148,9 @@ box-shadow:var(--sh),inset 0 2px 0 rgba(255,255,255,.4);transition:transform .09
 #up.busy{background:linear-gradient(180deg,#ffd451,#e08a1a);color:#4a2a08;filter:none}
 #up.rdy{animation:beat 1.5s ease-in-out infinite}
 #fRow{display:flex;gap:5px;flex:1}
+#rewardAd{display:none;width:100%;min-height:30px;padding:4px 6px;border:2px solid var(--ink);border-radius:10px;background:linear-gradient(180deg,#8de0c0,#3b9c7d);color:#103b32;font-family:var(--d);font-size:10px;font-weight:700;letter-spacing:.2px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+#rewardAd:disabled{filter:grayscale(.8);opacity:.65;cursor:default}
+#rewardAd:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 #doForge{flex:1;min-height:50px;cursor:pointer;border-radius:15px;border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
 background:linear-gradient(180deg,#ffe79a,#ffb43c 42%,#ff7d2e);box-shadow:0 5px 0 var(--ink),inset 0 3px 0 rgba(255,255,255,.6)}
 #doForge .b{font-family:var(--d);font-weight:700;font-size:19px;color:#5a2a08}
@@ -518,6 +521,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
           <button id="doForge"><span class="b">КОВАТЬ</span><span class="c"><svg class="ic"><use href="#i-hammer"/></svg>1 молот</span></button>
           <div id="aCol"><button id="auto">АВТО</button><button id="gear"><svg class="ic"><use href="#i-tech"/></svg></button></div>
         </div>
+        <button id="rewardAd" type="button" title="Посмотрите рекламу полностью и получите 1 молот">▶ РЕКЛАМА · +1 МОЛОТ</button>
       </div>
     </div>
     <div id="slots"></div>
@@ -1687,6 +1691,7 @@ const UI={tiles:{},soft:false,tkT:0,
   d.innerHTML='<span class="gl"></span><span class="in"></span><span class="art"></span><span class="tr"></span><span class="lv"></span><span class="lb">'+s.n+'</span><span class="lock"></span>';
   d.onclick=()=>this.slotTap(s.id);$('#slots').appendChild(d);this.tiles[s.id]=d;});
   $('#doForge').onclick=()=>game.doForge(false);$('#up').onclick=()=>game.startUp();$('#tutSkip').onclick=()=>this.tutSkip();$('#chance').onclick=()=>this.chanceMenu();
+  $('#rewardAd').onclick=()=>showRewardedHammerAd();
   $('#quest').onclick=()=>this.tab('quest');$('#gateB').onclick=()=>game.callBoss();
   $('#gateB').innerHTML=ic('boss')+'<span id="gateBT">БОСС</span>';
   $('#snd').innerHTML=ic('sound');$('#rst').innerHTML=ic('reset');$('#path').innerHTML=ic('map');
@@ -2013,6 +2018,40 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){updatePlatformPause();save();flushCloud();}
  else updatePlatformPause();
 });
+function updateRewardedButton(){
+ const b=$('#rewardAd');if(!b)return;
+ const ad=platformSDK&&platformSDK.ads&&platformSDK.ads.rewarded;
+ b.style.display=ad&&ad.isSupported?'block':'none';
+ const full=game.forge.ham>=game.forge.cap;
+ b.disabled=!ad||!ad.isSupported||adBusy||full;
+ b.textContent=full?'МОЛОТЫ ПОЛНЫ':'▶ РЕКЛАМА · +1 МОЛОТ';
+}
+async function showRewardedHammerAd(){
+ const ad=platformSDK&&platformSDK.ads&&platformSDK.ads.rewarded;
+ if(!ad||!ad.isSupported||adBusy){UI.toast('Реклама сейчас недоступна','bad');return;}
+ if(game.forge.ham>=game.forge.cap){UI.toast('Запас молотов уже полный','info');return;}
+ adBusy=true;updatePlatformPause();updateRewardedButton();
+ let result=null;
+ try{
+  if(!await ad.canShow()){UI.toast('Реклама пока недоступна. Попробуйте позже','info');return;}
+  result=await ad.show();
+  if(result&&result.rendered&&result.reward===true){
+   game.forge.give(1);
+   UI.all();save();await flushCloud();
+   UI.toast('+1 молот за просмотр рекламы','quest');
+  }else if(result&&result.rendered){
+   UI.toast('Ролик просмотрен не полностью — награда не выдана','info');
+  }else{
+   console.warn('Rewarded ad was not rendered:',result&&result.reason);
+   UI.toast('Не удалось запустить рекламу. Попробуйте позже','info');
+  }
+ }catch(e){
+  console.warn('Rewarded ad failed:',e);
+  UI.toast('Реклама временно недоступна','info');
+ }finally{
+  adBusy=false;updatePlatformPause();updateRewardedButton();
+ }
+}
 async function maybeShowFullscreenAd(dt){
  if(!platformSDK||!platformSDK.ads||!platformSDK.ads.fullscreen||!platformSDK.ads.fullscreen.isSupported)return;
  if(document.hidden||platformPaused||adShowing||game.modal||game.tut<4)return;
@@ -2044,11 +2083,12 @@ async function bootGame(){
   UI.offline(pendingOff.sec,pendingOff.gold,pendingOff.ham);pendingOff=null;}
  else if(game.tut<4)UI.tutRender();else if(game.qdone===0)UI.toast('Куйте снаряжение — голый герой не выживет в волне','quest');
  if(platformSDK&&typeof platformSDK.gameStarted==='function')platformSDK.gameStarted();
+ updateRewardedButton();
  let prev=performance.now(),err=false;
  function loop(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;
   try{
    if(!platformPaused){for(let i=0;i<game.speed;i++)game.update(dt);if(!game.modal)maybeShowFullscreenAd(dt);}
-   game.draw();
+   updateRewardedButton();game.draw();
   }catch(e){if(!err){err=true;console.error(e);}}
   requestAnimationFrame(loop);
  }
