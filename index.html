@@ -529,7 +529,6 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
   <nav id="tabs">
     <button class="tab on" data-t="main"><svg class="ic"><use href="#i-anvil"/></svg>ОСНОВНОЕ</button>
     <button class="tab" data-t="up"><svg class="ic"><use href="#i-up"/></svg>УЛУЧШЕНИЯ</button>
-    <button class="tab" data-t="altar"><svg class="ic"><use href="#i-crystal"/></svg>АЛТАРЬ</button>
     <button class="tab" data-t="hero"><svg class="ic"><use href="#i-power"/></svg>ГЕРОЙ</button>
     <button class="tab" data-t="team"><svg class="ic"><use href="#i-pet"/></svg>ОТРЯД<i class="dot" id="dotTeam"></i></button>
     <button class="tab" data-t="skills"><svg class="ic"><use href="#i-skill"/></svg>НАВЫКИ<i class="dot" id="dotSkill"></i></button>
@@ -537,7 +536,6 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
   </nav>
   <div id="panels" class="off">
     <div class="pn" id="p-up"><div id="upContent"></div></div>
-    <div class="pn" id="p-altar"><div id="altarContent"></div></div>
     <div class="pn" id="p-hero"><div id="heroContent"></div></div>
     <div class="pn" id="p-team"></div>
     <div class="pn" id="p-skills"></div>
@@ -1225,7 +1223,7 @@ class Forge{constructor(){this.level=1;this.exp=0;this.ham=12;this.acc=0;this.ca
    const ch=chances(this.level);let b=0;for(let i=9;i>=0;i--)if(ch[i]>0){b=i;break;}
    UI.banner('КУЗНИЦА '+this.level,TIER[b].n.toUpperCase()+' ДОСТУПЕН');g.flash=.5;g.flashC='#ffd451';g.checkQ();UI.all();save();}}}
  give(n,overflow=false){this.ham=overflow?this.ham+n:Math.min(this.cap,this.ham+n);}
- addExp(n){if(this.level>=FMAX)return;const bonus=typeof game!=='undefined'&&game.relics&&game.relics.includes('exp')?1.08:1;this.exp=Math.min(this.need(),this.exp+n*bonus);}
+ addExp(n){if(this.level>=FMAX)return;this.exp=Math.min(this.need(),this.exp+n);}
  can(g){return this.level<FMAX&&!this.up&&this.exp>=this.need()&&g.gold>=this.cost();}}
 /* ══════════ HERO ══════════ */
 class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=null);
@@ -1254,9 +1252,8 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
  }}
 /* ══════════ ENEMY ══════════ */
 class Enemy{constructor(g,boss,idx){this.g=g;this.boss=boss;this.idx=idx;
-  const si=g.trialActive?g.trialWorld*5:g.si(),w=g.trialActive?ERA[g.trialWorld-1]:g.world(),mh=MHP*Math.pow(HG,si-1),ma=MATK*Math.pow(AG,si-1);
-  const trialScale=g.trialActive&&boss?2.05:1,trialAtk=g.trialActive&&boss?1.22:1;
-  this.hpMax=Math.round(mh*(boss?BHP:1)*trialScale);this.atk=ma*(boss?BATK:1)*trialAtk;this.rate=boss?.5:.7;
+  const si=g.si(),w=g.world(),mh=MHP*Math.pow(HG,si-1),ma=MATK*Math.pow(AG,si-1);
+  this.hpMax=Math.round(mh*(boss?BHP:1));this.atk=ma*(boss?BATK:1);this.rate=boss?.5:.7;
   this.gold=Math.ceil(4*Math.pow(1.2,si-1))*(boss?8:1);
   const mi=boss?2:ri(0,2),src=w.mob[mi];
   this.art=boss?{p:'demon',m:src.m,d:src.d,l:src.l}:{p:src.p,m:src.m,d:src.d,l:src.l};
@@ -1488,7 +1485,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
   c.restore();if(this.fx)this.forgeScene(this.fx,g);}};
 /* ══════════ GAME ══════════ */
 class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
-  this.up={bellows:0,vault:0,whet:0,temper:0};this.altar={knowledge:0,fragments:0,claims:[]};this.relics=[];this.trialActive=false;this.trialWorld=1;this.trialReturn=null;this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
+  this.up={bellows:0,vault:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
   this.forge=new Forge();this.hero=new Hero(this);
@@ -1521,7 +1518,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
  bossRef(){for(const e of this.enemies)if(e.alive&&e.boss)return e;return null;}
  begin(){this.waves=this.stage===5?1:this.stage<=2?2:3;this.wave=0;this.enemies=[];this.shots.length=0;
   this.phase='run';this.runT=1.2;this.bossTime=0;this.hero.atkT=.5;UI.stage();UI.boss(null);
-  if(this.stage===5){UI.banner(this.trialActive?'ИСПЫТАНИЕ ХРАНИТЕЛЯ':'БОСС '+this.worldNum+'-5',this.world().boss+(this.trialActive?' · усиленная версия':' · 30 секунд'));SND.play('roar');SND.mode='boss';this.shake=6;}
+  if(this.stage===5){UI.banner('БОСС '+this.worldNum+'-5',this.world().boss+' · 30 секунд');SND.play('roar');SND.mode='boss';this.shake=6;}
   else{UI.banner('ЭТАП '+this.worldNum+'-'+this.stage,this.world().n+' · '+this.waves+' волны');SND.mode='calm';}save();}
  spawn(){this.wave++;this.enemies=[];
   if(this.stage===5){this.enemies.push(new Enemy(this,true,0));this.bossTime=BTIME;UI.boss(this.enemies[0]);}
@@ -1600,22 +1597,22 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   for(let i=0;i<8;i++)this.part(new P({x:cx+rnd(-12,12),y:cy+rnd(-10,10),vx:rnd(-130,150),vy:-rnd(140,260),g:620,life:rnd(.6,1),size:rnd(3.2,5),kind:'coin',rot:rnd(0,6),spin:rnd(6,13)}));
   for(let i=0;i<10;i++)this.part(new P({x:cx,y:cy,vx:rnd(-170,170),vy:rnd(-220,-40),g:430,life:rnd(.35,.7),size:rnd(2,4.2),col:i%2?e.art.m:'#fff6e4'}));
   this.part(new P({x:cx,y:cy,kind:'ring',life:.42,col:'#fff6e4'}));
-  if(!this.trialActive)this.stats.kills++;const gain=this.trialActive?0:Math.ceil(e.gold*(1+this.hero.gold/100)*(this.relics.includes('coin')?1.05:1));if(gain){this.gold+=gain;
-  this.part(new P({x:cx+34,y:this.gy-e.ph()*.7,vx:70,vy:-70,g:50,life:.55,size:12,col:'#ffd451',txt:'+'+fmt(gain),icon:'coin'}));}
-  const hd=e.boss?(this.trialActive?0:8):2;if(hd){this.forge.give(hd);this.part(new P({x:cx+40,y:this.gy-e.ph()*.5,vx:80,vy:-60,g:50,life:.55,size:12,col:'#ffb43c',txt:'+'+hd,icon:'ham'}));}
-  if(e.boss&&!this.trialActive){this.stats.bosses++;this.bossGate=false;this.bossTime=0;const cr=3+this.worldNum*2+(this.relics.includes('seal')?1:0);this.cry+=cr;
+  this.stats.kills++;const gain=Math.ceil(e.gold*(1+this.hero.gold/100));this.gold+=gain;
+  this.part(new P({x:cx+34,y:this.gy-e.ph()*.7,vx:70,vy:-70,g:50,life:.55,size:12,col:'#ffd451',txt:'+'+fmt(gain),icon:'coin'}));
+  const hd=e.boss?8:2;this.forge.give(hd);
+  this.part(new P({x:cx+40,y:this.gy-e.ph()*.5,vx:80,vy:-60,g:50,life:.55,size:12,col:'#ffb43c',txt:'+'+hd,icon:'ham'}));
+  if(e.boss){this.stats.bosses++;this.bossGate=false;this.bossTime=0;const cr=3+this.worldNum*2;this.cry+=cr;
    this.part(new P({x:cx-34,y:this.gy-e.ph()*.9,vx:-70,vy:-70,g:50,life:.6,size:12,col:'#7fe8dc',txt:'+'+cr,icon:'cry'}));
    UI.toast('Босс повержен! +'+cr+' кристаллов','cry');UI.boss(null);UI.unlocks();this.shake=9;}
   SND.play('coin');this.checkQ();}
- finishTrial(won){if(!this.trialActive)return;const ret=this.trialReturn,w=this.trialWorld,claimed=this.altar.claims.includes(w);this.trialActive=false;this.trialWorld=1;this.worldNum=ret?cl(ret.worldNum||1,1,10):this.worldNum;this.stage=ret?cl(ret.stage||1,1,5):1;this.bossGate=ret?!!ret.bossGate:false;this.trialReturn=null;this.enemies=[];this.shots=[];if(ret&&typeof ret.hp==='number')this.hero.hp=cl(ret.hp,0,this.hero.hpMax);this.phase='dead';this.deadT=2.1;$('#veilT').textContent=won?'ХРАНИТЕЛЬ ПОВЕРЖЕН':'ИСПЫТАНИЕ ПРОВАЛЕНО';$('#veilS').textContent=won?'Вы выдержали испытание.':'Подготовьте экипировку и навыки, затем попробуйте снова.';$('#veil').classList.add('show');if(won){if(!claimed){this.altar.claims.push(w);this.altar.fragments+=1+Math.floor(w/3)+(this.altar.knowledge>=4?1:0);}if(!claimed){this.cry+=Math.max(3,Math.floor(w/2));UI.toast('Получены фрагменты и кристаллы за победу','epic');}else UI.toast('Повторное испытание пройдено · награды уже получены','info');}else UI.toast('Хранитель оказался сильнее','bad');UI.all();save();}
- clearStage(){if(this.trialActive){this.finishTrial(true);return;}this.enemies=this.enemies.filter(e=>e.dying);this.cleared++;this.phase='clear';this.clearT=1.3;
+ clearStage(){this.enemies=this.enemies.filter(e=>e.dying);this.cleared++;this.phase='clear';this.clearT=1.3;
   const b=Math.ceil(6*Math.pow(1.2,this.si()-1));this.gold+=b;this.hero.calc();
   UI.banner('ЭТАП ПРОЙДЕН',this.stage===4&&this.bossGate?'фармите и вызовите босса':'+'+fmt(b)+' золота');
   SND.play('clear');this.checkQ();UI.all();save();}
- timeout(){if(this.trialActive){this.finishTrial(false);return;}this.bossGate=true;this.stage=4;this.bossTime=0;this.enemies=[];this.hero.hp=this.hero.hpMax;
+ timeout(){this.bossGate=true;this.stage=4;this.bossTime=0;this.enemies=[];this.hero.hp=this.hero.hpMax;
   $('#veilT').textContent='ВРЕМЯ ВЫШЛО';$('#veilS').textContent='Босс не убит за 30 секунд. Не хватает урона! Фармите '+this.worldNum+'-4 и куйте оружие.';
   this.phase='dead';this.deadT=2.4;$('#veil').classList.add('show');SND.play('fail');SND.mode='calm';UI.boss(null);UI.stage();save();}
- die(){if(this.trialActive){this.finishTrial(false);return;}if(this.stage===5){this.bossGate=true;this.stage=4;this.bossTime=0;
+ die(){if(this.stage===5){this.bossGate=true;this.stage=4;this.bossTime=0;
    $('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Босс слишком силён. Фармите этап '+this.worldNum+'-4 и куйте снаряжение.';}
   else if(this.stage>1){this.stage--;$('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Отступление на этап '+this.worldNum+'-'+this.stage+' для фарма и ковки.';}
   else{$('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Возрождение на этапе 1-1. Выкуйте экипировку!';}
@@ -1668,7 +1665,6 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
  speedUp(){const f=this.forge;if(!f.up)return;const c=Math.max(1,Math.ceil(f.up.left/10));
   if(this.cry<c){UI.toast('Нужно '+c+' кристаллов','bad');return;}this.cry-=c;f.up.left=0;SND.play('up');UI.close();UI.all();save();}
  callBoss(){if(this.stage===5)return;this.stage=5;this.begin();}
- startTrial(w){if(this.trialActive||this.phase==='fight'||w<1||w>10||this.stats.bosses<w||this.altar.knowledge<1){if(this.phase==='fight')UI.toast('Завершите текущий бой перед испытанием','bad');return;}const claimed=this.altar.claims.includes(w),cost=25+(w-1)*15;if(!claimed&&this.cry<cost){UI.toast('Нужно '+cost+' кристаллов для испытания','bad');return;}if(!claimed)this.cry-=cost;this.trialReturn={worldNum:this.worldNum,stage:this.stage,bossGate:this.bossGate,hp:this.hero.hp};this.trialActive=true;this.trialWorld=w;this.worldNum=w;this.stage=5;this.bossGate=false;this.modal=false;UI.tab('main');this.begin();UI.toast('Испытание хранителя · эпоха '+w,'epic');save();}
  draw(){R.frame(this);}}
 /* ══════════ UI ══════════ */
 const game=new Game();
@@ -1724,7 +1720,7 @@ const UI={tiles:{},soft:false,tkT:0,
  tab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.pn').forEach(p=>p.classList.remove('on'));
   const main=t==='main';$('#mainScreen').classList.toggle('off',!main);$('#panels').classList.toggle('off',main);
   if(!main)$('#p-'+t).classList.add('on');SND.play('tick');
-  if(t==='up')this.upPanel();if(t==='altar')this.altarPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='skills')this.skillsPanel();if(t==='quest')this.questPanel();
+  if(t==='up')this.upPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='skills')this.skillsPanel();if(t==='quest')this.questPanel();
   requestAnimationFrame(()=>fit());},
  toast(m,c){const t=$('#tk');t.className='tk show'+(c?' '+c:'');t.textContent=m;
   clearTimeout(this.tkT);this.tkT=setTimeout(()=>{t.className='tk';},2400);},
@@ -1758,7 +1754,7 @@ const UI={tiles:{},soft:false,tkT:0,
   $('#dotSkill').classList.toggle('show',SKILLS.filter(s=>game.stats.bosses>=s.req).length>game.sk.eq.length);
   $('#dotQ').classList.toggle('show',game.qProg(game.quest())>=game.quest().g);},
  shakeF(){const b=$('#doForge');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');},
- all(){this.slotsDraw();this.upPanel();this.altarPanel();this.heroPanel();this.teamPanel();this.skillsPanel();this.questPanel();this.res();this.dots();this.skillBar();this.stage();this.tutRender();},
+ all(){this.slotsDraw();this.upPanel();this.heroPanel();this.teamPanel();this.skillsPanel();this.questPanel();this.res();this.dots();this.skillBar();this.stage();this.tutRender();},
  res(){$('#vGold').textContent=fmt(game.gold);$('#vHam').textContent=Math.floor(game.forge.ham)+'/'+game.forge.cap;
   $('#vCry').textContent=fmt(game.cry);$('#vSmith').textContent='ЭПОХА '+game.worldNum;
   const f=game.forge;$('#aLvl').textContent='Кузница ур. '+f.level+' / '+FMAX;
@@ -1803,26 +1799,7 @@ const UI={tiles:{},soft:false,tkT:0,
  pop(slot){const el=this.tiles[slot];el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');},
  slotTap(id){const s=byId(SLOTS,id);if(game.stats.bosses<s.req){this.toast(s.n+': откроется после Босса '+s.req+'-5','bad');return;}
   const it=game.hero.eq[id];if(!it){this.toast('Слот пуст — сделайте ковку!','info');return;}this.info(it);},
- 
-altarPanel(){
- const costs=[60,100,160,240],names=['Зов Хранителей','Руническая память','Кузнечные хроники','Забытые печати'];
- const desc=['Открывает испытания поверженных боссов','Открывает первую древнюю реликвию','Открывает вторую древнюю реликвию','Открывает последнюю реликвию и +1 фрагмент за первое испытание'];
- let h='<div class="note">Алтарь — отдельная ветка развития. Он не продаёт силу и не меняет обычных врагов: здесь открываются дополнительные испытания и древние реликвии.</div>';
- h+='<div class="card"><span class="ci">'+ic('crystal')+'</span><div class="ct"><b>Древние знания <em>'+game.altar.knowledge+'/4</em></b><span>Фрагменты реликвий: '+game.altar.fragments+'</span></div></div>';
- names.forEach((n,i)=>{h+='<div class="card"><span class="ci">'+ic('star')+'</span><div class="ct"><b>'+n+' <em>'+(game.altar.knowledge>i?'ОТКРЫТО':'ЗАПЕРТО')+'</em></b><span>'+desc[i]+'</span></div><button class="buy cb" data-know="'+i+'" '+(game.altar.knowledge!==i?'disabled':'')+'>'+(game.altar.knowledge>i?'✓':costs[i]+' '+ic('crystal'))+'</button></div>';});
- h+='<div class="sec">'+ic('boss')+'ИСПЫТАНИЯ ХРАНИТЕЛЕЙ</div><div class="note">Усиленный босс побеждённой эпохи: здоровье ×2,05, атака ×1,22. Лимит — 30 секунд. Испытание проходит отдельно от кампании и не двигает сюжетный прогресс. За первую победу — фрагменты реликвий.</div>';
- const max=Math.min(10,game.stats.bosses);
- for(let w=1;w<=Math.max(1,max);w++){const claimed=game.altar.claims.includes(w),cost=25+(w-1)*15,unlocked=game.stats.bosses>=w&&game.altar.knowledge>=1;h+='<div class="card"><span class="ci">'+w+'</span><div class="ct"><b>'+ERA[w-1].boss+'</b><span>Эпоха '+w+' · '+(claimed?'награда уже получена':'первая победа: фрагменты')+'</span></div><button class="buy" data-trial="'+w+'" '+(!unlocked?'disabled':'')+'>'+(claimed?'ПОВТОР':cost+' '+ic('crystal'))+'</button></div>';}
- if(max===0)h+='<div class="note">Сначала победите первого босса обычной кампании.</div>';
- h+='<div class="sec">'+ic('chest')+'КОЛЛЕКЦИЯ ДРЕВНИХ РЕЛИКВИЙ</div>';
- const relics=[{id:'coin',n:'Печать Изобилия',d:'+5% золота с врагов',cost:3,req:2},{id:'exp',n:'Память Кузнеца',d:'+8% опыта кузницы при переплавке',cost:5,req:3},{id:'seal',n:'Печать Веков',d:'+1 кристалл за обычного босса',cost:7,req:4}];
- relics.forEach(x=>{const has=game.relics.includes(x.id),can=game.altar.knowledge>=x.req&&game.altar.fragments>=x.cost;h+='<div class="card"><span class="ci">'+ic('star')+'</span><div class="ct"><b>'+x.n+' <em>'+(has?'СОБРАНА':'ЧЕРТЁЖ · '+x.cost+' ФРАГМ.')+'</em></b><span>'+x.d+'</span></div><button class="buy cb" data-relic="'+x.id+'" '+(!can||has?'disabled':'')+'>'+(has?'✓':x.cost+' ФРАГМ.')+'</button></div>';});
- $('#altarContent').innerHTML=h;
- $('#p-altar [data-know]').forEach(b=>b.onclick=()=>{const i=+b.dataset.know,c=costs[i];if(game.altar.knowledge!==i||game.cry<c)return;game.cry-=c;game.altar.knowledge++;SND.play('up');UI.toast('Открыто знание: '+names[i],'epic');UI.all();save();});
- $('#p-altar [data-trial]').forEach(b=>b.onclick=()=>game.startTrial(+b.dataset.trial));
- $('#p-altar [data-relic]').forEach(b=>b.onclick=()=>{const x=relics.find(v=>v.id===b.dataset.relic);if(!x||game.relics.includes(x.id)||game.altar.knowledge<x.req||game.altar.fragments<x.cost)return;game.altar.fragments-=x.cost;game.relics.push(x.id);SND.play('up');UI.toast('Собрана реликвия: '+x.n,'epic');UI.all();save();});
-},
-upPanel(){let h='<div class="card"><span class="ci">'+ic('anvil')+'</span><div class="ct"><b>Кузница <em>'+game.forge.level+'/35</em></b><span>Опыт копится переплавкой. Улучшение: золото + таймер.</span></div><button class="buy cb" id="chB">'+ic('crystal')+'ШАНСЫ</button></div>';
+ upPanel(){let h='<div class="card"><span class="ci">'+ic('anvil')+'</span><div class="ct"><b>Кузница <em>'+game.forge.level+'/35</em></b><span>Опыт копится переплавкой. Улучшение: золото + таймер.</span></div><button class="buy cb" id="chB">'+ic('crystal')+'ШАНСЫ</button></div>';
   for(const k in UPG){const u=UPG[k],lv=game.up[k],c=Math.ceil(u.base*Math.pow(u.g,lv));
    let ex=k==='bellows'?' · '+game.forge.regen.toFixed(2)+'с':k==='vault'?' · запас '+game.forge.cap:'';
    h+='<div class="card"><span class="ci">'+ic(u.ic)+'</span><div class="ct"><b>'+u.n+' <em>'+lv+'</em></b><span>'+u.d+ex+'</span></div><button class="buy" data-u="'+k+'" data-c="'+c+'">'+fmt(c)+ic('coin')+'</button></div>';}
@@ -2004,7 +1981,7 @@ function save(){
  if(resetting)return;
  try{
   const eq={};SLOTS.forEach(s=>{const i=game.hero.eq[s.id];if(i)eq[s.id]={slot:i.slot,tier:i.tier,il:i.il,name:i.name,val:i.val,atk:i.atk,hp:i.hp,subs:i.subs};});
-  const data={v:6,hp:game.hero.hp,gold:game.gold,cry:game.cry,altar:game.altar,relics:game.relics,trialActive:game.trialActive,trialWorld:game.trialWorld,trialReturn:game.trialReturn,cleared:game.cleared,world:game.worldNum,stage:game.stage,
+  const data={v:6,hp:game.hero.hp,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
    bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,tut:game.tut,
    flv:game.forge.level,fexp:game.forge.exp,fham:game.forge.ham,fup:game.forge.up,eq,
    auto:game.auto,sk:game.sk,pet:game.pet,autoCast:game.autoCast,speed:game.speed,snd:SND.on,last:Date.now()};
@@ -2017,7 +1994,7 @@ function load(){
   let raw=cloudSaveData?JSON.stringify(cloudSaveData):localStorage.getItem(KEY);
   if(!raw){const old=localStorage.getItem('forge_hero_v5');if(old){const o=JSON.parse(old);o.v=6;raw=JSON.stringify(o);}}
   if(!raw)return;const d=JSON.parse(raw);if(!d)return;
-  game.gold=d.gold||0;game.cry=d.cry||0;game.altar=d.altar&&typeof d.altar==='object'?{knowledge:cl(d.altar.knowledge||0,0,4),fragments:Math.max(0,d.altar.fragments||0),claims:Array.isArray(d.altar.claims)?d.altar.claims.filter(w=>Number.isInteger(w)&&w>=1&&w<=10):[]}:game.altar;game.relics=Array.isArray(d.relics)?d.relics.filter(x=>['coin','exp','seal'].includes(x)):[];game.trialActive=!!d.trialActive;game.trialWorld=cl(d.trialWorld||1,1,10);game.trialReturn=d.trialReturn&&typeof d.trialReturn==='object'?d.trialReturn:null;game.cleared=d.cleared||0;game.worldNum=cl(d.world||1,1,10);game.stage=cl(d.stage||1,1,5);
+  game.gold=d.gold||0;game.cry=d.cry||0;game.cleared=d.cleared||0;game.worldNum=cl(d.world||1,1,10);game.stage=cl(d.stage||1,1,5);
   game.bossGate=!!d.bossGate;if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
   if(d.stats)for(const k in game.stats)if(typeof d.stats[k]==='number')game.stats[k]=d.stats[k];
   if(d.found)game.found=d.found;game.qi=d.qi||0;game.qdone=d.qdone||0;
