@@ -1952,19 +1952,26 @@ async function flushCloud(){
  catch(e){cloudDirty=true;console.warn('Pikabu cloud save error:',e);}
 }
 async function initPikabu(){
+ const timeout=(promise,ms,label)=>Promise.race([
+  promise,
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timeout')),ms))
+ ]);
  try{
   if(!window.PkbSDK){
    await new Promise(resolve=>{
     let done=false;const finish=()=>{if(done)return;done=true;resolve();};
     const tag=document.createElement('script');tag.src='https://games.pikabu.ru/sdk/sdk.js';tag.async=true;
-    tag.onload=finish;tag.onerror=finish;document.head.appendChild(tag);setTimeout(finish,4000);
+    tag.onload=finish;tag.onerror=finish;document.head.appendChild(tag);setTimeout(finish,2500);
    });
   }
   if(window.PkbSDK&&typeof window.PkbSDK.init==='function'){
-   platformSDK=await window.PkbSDK.init();
+   // Never let platform initialization block the game outside the Pikabu runtime.
+   platformSDK=await timeout(Promise.resolve().then(()=>window.PkbSDK.init()),2500,'Pikabu SDK init');
    if(platformSDK&&platformSDK.storage){
-    const cloud=platformSDK.storage.get(KEY);
-    if(cloud&&typeof cloud==='object')cloudSaveData=cloud;
+    try{
+     const cloud=await timeout(Promise.resolve(platformSDK.storage.get(KEY)),1200,'Pikabu cloud load');
+     if(cloud&&typeof cloud==='object')cloudSaveData=cloud;
+    }catch(e){console.warn('Pikabu cloud load skipped; using local save:',e);}
    }
    if(platformSDK&&typeof platformSDK.on==='function'){
     platformSDK.on('storageSaveError',reason=>{
