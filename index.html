@@ -1566,7 +1566,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
     this.gold+=gold;this.cry+=cry;this.forge.give(ham,true);this.altar.fragments=Math.min(1000000,(this.altar.fragments||0)+1);
     this.altar.guardianClaims[key]=true;
     const relic=({3:'abundance',6:'smithMemory',10:'ages'})[era];
-    if(relic)this.altar.relics[relic]=true;
+    if(relic){this.altar.relics[relic]=true;this.hero.calc();}
     UI.toast('Хранитель повержен! +'+fmt(gold)+' золота · +'+cry+' кристаллов · +'+ham+' молотов · +1 фрагмент','epic');
     if(relic)UI.banner('РЕЛИКВИЯ ПОЛУЧЕНА',({abundance:'Печать изобилия',smithMemory:'Память кузнеца',ages:'Печать веков'})[relic]);
    }
