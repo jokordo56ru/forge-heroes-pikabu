@@ -1500,7 +1500,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
   this.forge=new Forge();this.hero=new Hero(this);
-  this.enemies=[];this.wave=0;this.waves=2;this.bossTime=0;this.phase='run';this.runT=1.2;this.gapT=0;this.clearT=0;this.deadT=0;
+  this.enemies=[];this.guardianSuspended=null;this.guardianMode=false;this.guardianEra=0;this.wave=0;this.waves=2;this.bossTime=0;this.phase='run';this.runT=1.2;this.gapT=0;this.clearT=0;this.deadT=0;
   this.shots=[];this.parts=[];this.sparks=[];this.scroll=0;this.t=0;this.dt=0;this.shake=0;this.flash=0;this.flashC='#fff';
   this.fT=0;this.fCycle=1.05;this.fImpact=.3;this.fResolve=.58;this.fHit=false;this.fShown=false;this.fAuto=false;this.pending=null;
   this.anvilSq=0;this.forgeFlash=0;this.petT=1.5;this.modal=false;this.saveT=0;this.qT=0;this.W=320;this.H=300;this.gy=270;
@@ -1534,8 +1534,10 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
  startGuardian(era,resume=false){
   era=cl(Number(era),1,10);
   if(!resume){
+   if(this.altar.active){UI.toast('Испытание уже идёт','bad');return;}
    if(game.stats.bosses<era){UI.toast('Сначала победите босса эпохи '+era,'bad');return;}
    if(this.altar.guardianClaims[String(era)]){UI.toast('Этот хранитель уже побеждён','info');return;}
+   this.guardianSuspended={worldNum:this.worldNum,stage:this.stage,bossGate:this.bossGate,phase:this.phase,wave:this.wave,waves:this.waves,runT:this.runT,gapT:this.gapT,clearT:this.clearT,deadT:this.deadT,bossTime:this.bossTime,enemies:this.enemies,shots:this.shots,parts:this.parts,heroHp:this.hero.hp,heroAtkT:this.hero.atkT,skillCd:{...this.sk.cd}};
    this.altar.returnTo={worldNum:this.worldNum,stage:this.stage,bossGate:this.bossGate};
    this.altar.active=era;
   }else if(!this.altar.returnTo){this.altar.active=null;return;}
@@ -1566,11 +1568,18 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
    }
   }else UI.toast('Испытание не пройдено. Можно попробовать снова.','bad');
   this.altar.guardianResults[key]=old;
-  const back=this.altar.returnTo||{worldNum:1,stage:1,bossGate:false};
+  const back=this.altar.returnTo||{worldNum:1,stage:1,bossGate:false},snap=this.guardianSuspended;
   this.altar.active=null;this.altar.returnTo=null;this.guardianMode=false;this.guardianEra=0;
-  this.worldNum=cl(back.worldNum||1,1,10);this.stage=cl(back.stage||1,1,5);this.bossGate=!!back.bossGate;
-  this.bossTime=0;this.enemies=[];this.shots=[];this.phase='run';this.hero.hp=won?Math.max(1,this.hero.hp):this.hero.hpMax;
-  UI.boss(null);SND.mode='calm';UI.res();this.begin();UI.altarPanel();save();flushCloud();
+  if(snap){
+   this.worldNum=snap.worldNum;this.stage=snap.stage;this.bossGate=snap.bossGate;this.phase=snap.phase;this.wave=snap.wave;this.waves=snap.waves;
+   this.runT=snap.runT;this.gapT=snap.gapT;this.clearT=snap.clearT;this.deadT=snap.deadT;this.bossTime=snap.bossTime;
+   this.enemies=snap.enemies;this.shots=snap.shots;this.parts=snap.parts;this.hero.hp=cl(snap.heroHp,1,this.hero.hpMax);this.hero.atkT=snap.heroAtkT;this.sk.cd=snap.skillCd;
+   this.guardianSuspended=null;UI.boss(this.bossRef());UI.stage();UI.res();SND.mode=this.stage===5?'boss':'calm';UI.altarPanel();save();flushCloud();
+  }else{
+   this.worldNum=cl(back.worldNum||1,1,10);this.stage=cl(back.stage||1,1,5);this.bossGate=!!back.bossGate;
+   this.bossTime=0;this.enemies=[];this.shots=[];this.phase='run';this.hero.hp=won?Math.max(1,this.hero.hp):this.hero.hpMax;
+   UI.boss(null);SND.mode='calm';UI.res();this.begin();UI.altarPanel();save();flushCloud();
+  }
  }
  spawn(){this.wave++;this.enemies=[];
   if(this.stage===5){this.enemies.push(new Enemy(this,true,0));this.bossTime=BTIME;UI.boss(this.enemies[0]);}
@@ -1587,7 +1596,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   this.qT+=dt;if(this.qT>.5){this.qT=0;this.checkQ();}
   if(this.fT>0){this.fT+=dt;if(!this.fHit&&this.fT>=this.fImpact){this.fHit=true;this.impact();}
    if(!this.fShown&&this.fT>=this.fResolve){this.fShown=true;this.resolve();}if(this.fT>=this.fCycle)this.fT=0;}
-  if(this.auto.on&&!this.auto.paused&&!this.modal&&this.fT===0&&this.forge.ham>=1&&this.stats.bosses>=1)this.doForge(true);
+  if(this.auto.on&&!this.guardianMode&&!this.auto.paused&&!this.modal&&this.fT===0&&this.forge.ham>=1&&this.stats.bosses>=1)this.doForge(true);
   this.hero.up(dt);
   if(this.phase==='run'){this.scroll+=dt*187;this.runT-=dt;if(this.runT<=0)this.spawn();}
   else if(this.phase==='gap'){this.scroll+=dt*70;this.gapT-=dt;if(this.gapT<=0)this.spawn();}
@@ -1916,10 +1925,10 @@ const UI={tiles:{},soft:false,tkT:0,
    h+='</div><div class="sec" style="margin-top:11px">♜ Испытания хранителей</div><div class="note">Хранители — усиленные противники, связанные с боссами пройденных эпох. Их испытания откроют путь к древним реликвиям.</div><div class="slist">';
    for(let i=0;i<10;i++){
     const era=i+1,key=String(era),unlocked=game.stats.bosses>=era,claimed=!!(a.guardianClaims&&a.guardianClaims[key]),res=(a.guardianResults&&a.guardianResults[key])||{};
-    const state=claimed?'ПОБЕЖДЁН':unlocked?'ГОТОВ К БОЮ':'ЗАПЕЧАТАН';
+    const active=a.active===era,state=claimed?'ПОБЕЖДЁН':active?'БОЙ ИДЁТ':unlocked?'ГОТОВ К БОЮ':'ЗАПЕЧАТАН';
     const detail=claimed?'Победа · попыток: '+(res.attempts||1)+' · лучшее время: '+(res.bestTime?res.bestTime.toFixed(1)+' с':'—'):unlocked?'Награда: золото, кристаллы, молоты и фрагмент':'Откроется после победы над боссом эпохи '+era;
     h+='<div class="sc'+(claimed?' act':unlocked?'':' lk')+'"><span class="ic" style="font-size:24px">'+(claimed?'✦':'♜')+'</span><b>ХРАНИТЕЛЬ · ЭПОХА '+era+'</b><span>'+detail+'</span><span class="pb">'+state+'</span>'+
-     (!claimed&&unlocked?'<button class="mb cb" type="button" data-guardian="'+era+'" style="margin-top:5px;width:100%;padding:7px;font-size:10px">ВЫЗВАТЬ НА БОЙ</button>':'')+'</div>';
+     (!claimed&&unlocked&&!a.active?'<button class="mb cb" type="button" data-guardian="'+era+'" style="margin-top:5px;width:100%;padding:7px;font-size:10px">ВЫЗВАТЬ НА БОЙ</button>':'')+'</div>';
    }
    h+='</div><div class="sec" style="margin-top:11px">✦ Коллекция реликвий</div><div class="slist">';
    relics.forEach(([id,n,d])=>{const found=!!(a.relics&&a.relics[id]);h+='<div class="sc'+(found?' act':' lk')+'"><span class="ic" style="font-size:25px">✦</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(found?'НАЙДЕНА':'НЕ НАЙДЕНА')+'</span></div>';});
