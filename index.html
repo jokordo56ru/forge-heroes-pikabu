@@ -1225,7 +1225,7 @@ class Forge{constructor(){this.level=1;this.exp=0;this.ham=12;this.acc=0;this.ca
    const ch=chances(this.level);let b=0;for(let i=9;i>=0;i--)if(ch[i]>0){b=i;break;}
    UI.banner('КУЗНИЦА '+this.level,TIER[b].n.toUpperCase()+' ДОСТУПЕН');g.flash=.5;g.flashC='#ffd451';g.checkQ();UI.all();save();}}}
  give(n,overflow=false){this.ham=overflow?this.ham+n:Math.min(this.cap,this.ham+n);}
- addExp(n){if(this.level>=FMAX)return;this.exp=Math.min(this.need(),this.exp+n);}
+ addExp(n){if(this.level>=FMAX)return;const relic=this.g.altar&&this.g.altar.relics&&this.g.altar.relics.smithMemory;const gain=relic?Math.max(1,Math.round(n*1.1)):n;this.exp=Math.min(this.need(),this.exp+gain);}
  can(g){return this.level<FMAX&&!this.up&&this.exp>=this.need()&&g.gold>=this.cost();}}
 /* ══════════ HERO ══════════ */
 class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=null);
@@ -1239,9 +1239,11 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
   const p=g.petDef();if(p)for(const k in p.b)add(k,p.b[k]);
   const lore=g.altar&&g.altar.knowledge||{};
   if(lore.lore1)gold+=5;
+  if(g.altar&&g.altar.relics&&g.altar.relics.abundance)gold+=10;
   if(lore.lore4)crit+=3;
   hp*=1+hpp/100;atk*=1+.04*g.up.whet;hp*=1+.05*g.up.temper;
   if(lore.lore2)atk*=1.02;
+  if(g.altar&&g.altar.relics&&g.altar.relics.ages)atk*=1.05;
   if(lore.lore3)hp*=1.03;
   this.atk=Math.round(atk);this.hpMax=Math.round(hp);
   this.crit=Math.min(85,Math.round(crit*10)/10);this.cdmg=Math.round(cdmg);this.aspd=Math.round(aspd);this.gold=Math.round(gold);
@@ -1910,9 +1912,9 @@ const UI={tiles:{},soft:false,tkT:0,
     ['lore4','ЗАВЕТ ХРАНИТЕЛЕЙ','+3 процентных пункта к шансу критического удара.','КРИТ',55]
    ];
    const relics=[
-    ['abundance','ПЕЧАТЬ ИЗОБИЛИЯ','Реликвия, связанная с накоплением ресурсов.'],
-    ['smithMemory','ПАМЯТЬ КУЗНЕЦА','Древний символ мастерства и силы ковки.'],
-    ['ages','ПЕЧАТЬ ВЕКОВ','Артефакт, хранящий силу пройденных эпох.']
+    ['abundance','ПЕЧАТЬ ИЗОБИЛИЯ','+10% золота за победу над противниками.'],
+    ['smithMemory','ПАМЯТЬ КУЗНЕЦА','+10% опыта кузницы при переплавке предметов.'],
+    ['ages','ПЕЧАТЬ ВЕКОВ','+5% к силе атаки героя.']
    ];
    let h='<div class="card" style="background:linear-gradient(135deg,#594078,#2d2142);border-color:#171020;padding:12px"><span class="ci" style="font-size:27px;color:#75e5ef">✧</span><div class="ct"><b style="font-size:12px;color:#ffe29a">АЛТАРЬ КРИСТАЛЛОВ</b><span>Древняя сила, знания забытых мастеров и реликвии десяти эпох.</span></div><div style="text-align:right;font-size:9px;color:#d9c9ee;white-space:nowrap">ФРАГМЕНТЫ<br><b style="font-size:17px;color:#8ce8f0">'+fmt(a.fragments||0)+'</b></div></div>';
    h+='<div class="note">Кристаллы: <b style="color:#8ce8f0">'+fmt(game.cry)+'</b> · Знания изучаются по порядку. Эффекты постоянные и сохраняются между запусками.</div>';
