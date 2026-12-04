@@ -1485,6 +1485,9 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
   c.restore();if(this.fx)this.forgeScene(this.fx,g);}};
 /* ══════════ GAME ══════════ */
 class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
+  // Altar data is deliberately isolated from combat and progression until its UI is added.
+  this.altar={knowledge:{lore1:false,lore2:false,lore3:false,lore4:false},fragments:0,
+   relics:{abundance:false,smithMemory:false,ages:false},guardianClaims:{}};
   this.up={bellows:0,vault:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
@@ -1990,6 +1993,7 @@ function save(){
   const eq={};SLOTS.forEach(s=>{const i=game.hero.eq[s.id];if(i)eq[s.id]={slot:i.slot,tier:i.tier,il:i.il,name:i.name,val:i.val,atk:i.atk,hp:i.hp,subs:i.subs};});
   const data={v:6,hp:game.hero.hp,gold:game.gold,cry:game.cry,cleared:game.cleared,world:game.worldNum,stage:game.stage,
    bossGate:game.bossGate,up:game.up,stats:game.stats,found:game.found,qi:game.qi,qdone:game.qdone,tut:game.tut,
+   altar:game.altar,
    flv:game.forge.level,fexp:game.forge.exp,fham:game.forge.ham,fup:game.forge.up,eq,
    auto:game.auto,sk:game.sk,pet:game.pet,autoCast:game.autoCast,speed:game.speed,snd:SND.on,last:Date.now()};
   localStorage.setItem(KEY,JSON.stringify(data));
@@ -2002,7 +2006,16 @@ function load(){
   if(!raw){const old=localStorage.getItem('forge_hero_v5');if(old){const o=JSON.parse(old);o.v=6;raw=JSON.stringify(o);}}
   if(!raw)return;const d=JSON.parse(raw);if(!d)return;
   game.gold=d.gold||0;game.cry=d.cry||0;game.cleared=d.cleared||0;game.worldNum=cl(d.world||1,1,10);game.stage=cl(d.stage||1,1,5);
-  game.bossGate=!!d.bossGate;if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
+  game.bossGate=!!d.bossGate;
+  // Migrate old saves safely; accept only known altar keys and normalized values.
+  if(d.altar&&typeof d.altar==='object'){
+   const ak=d.altar.knowledge||{},ar=d.altar.relics||{},ag=d.altar.guardianClaims||{};
+   ['lore1','lore2','lore3','lore4'].forEach(k=>game.altar.knowledge[k]=ak[k]===true);
+   ['abundance','smithMemory','ages'].forEach(k=>game.altar.relics[k]=ar[k]===true);
+   game.altar.fragments=Number.isFinite(d.altar.fragments)?cl(Math.floor(d.altar.fragments),0,1000000):0;
+   if(ag&&typeof ag==='object'&&!Array.isArray(ag))Object.keys(ag).slice(0,10).forEach(k=>{if(/^\\d+$/.test(k)&&ag[k]===true)game.altar.guardianClaims[k]=true;});
+  }
+  if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
   if(d.stats)for(const k in game.stats)if(typeof d.stats[k]==='number')game.stats[k]=d.stats[k];
   if(d.found)game.found=d.found;game.qi=d.qi||0;game.qdone=d.qdone||0;
   game.forge.level=cl(d.flv||1,1,FMAX);game.tut=Number.isInteger(d.tut)?cl(d.tut,0,4):((game.stats.forges>0||game.qdone>0||game.forge.level>1)?4:0);game.forge.exp=d.fexp||0;game.forge.ham=typeof d.fham==='number'?d.fham:12;
