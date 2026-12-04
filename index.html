@@ -1874,7 +1874,7 @@ const UI={tiles:{},soft:false,tkT:0,
    for(let i=0;i<10;i++){const unlocked=game.stats.bosses>i,claimed=!!(a.guardianClaims&&a.guardianClaims[String(i+1)]);h+='<div class="sc'+(claimed?' act':unlocked?'':' lk')+'"><span class="ic" style="font-size:24px">'+(claimed?'✦':'♜')+'</span><b>ХРАНИТЕЛЬ · ЭПОХА '+(i+1)+'</b><span>'+(unlocked?'Испытание доступно по прогрессу':'Откроется после победы над боссом эпохи')+'</span><span class="pb">'+(claimed?'ПОБЕЖДЁН':unlocked?'ГОТОВ К ИСПЫТАНИЮ':'ЗАПЕЧАТАН')+'</span></div>';}
    h+='</div><div class="sec" style="margin-top:11px">✦ Коллекция реликвий</div><div class="slist">';
    relics.forEach(([id,n,d])=>{const found=!!(a.relics&&a.relics[id]);h+='<div class="sc'+(found?' act':' lk')+'"><span class="ic" style="font-size:25px">✦</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(found?'НАЙДЕНА':'НЕ НАЙДЕНА')+'</span></div>';});
-   h+='</div><div class="note" style="margin-top:10px">Прогресс Алтаря сохраняется вместе с игрой. Кристаллы пока не расходуются.</div>';
+   h+='</div><div class="note" style="margin-top:10px">Изученные знания сохраняются вместе с игрой. Покупка расходует кристаллы навсегда.</div>';
    $('#p-altar').innerHTML=h;
    $('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
   },
