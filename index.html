@@ -1876,7 +1876,7 @@ const UI={tiles:{},soft:false,tkT:0,
    relics.forEach(([id,n,d])=>{const found=!!(a.relics&&a.relics[id]);h+='<div class="sc'+(found?' act':' lk')+'"><span class="ic" style="font-size:25px">✦</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(found?'НАЙДЕНА':'НЕ НАЙДЕНА')+'</span></div>';});
    h+='</div><div class="note" style="margin-top:10px">Изученные знания сохраняются вместе с игрой. Покупка расходует кристаллы навсегда.</div>';
    $('#p-altar').innerHTML=h;
-   $('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
+   $$('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
   },
  questPanel(){let h='<div class="note">Цели ведут по всем механикам. Награда выдаётся автоматически. Выполнено: <b>'+game.qdone+'</b></div><div class="ql">';
   const st=Math.max(0,game.qi-2),en=Math.min(QUESTS.length,game.qi+7);
