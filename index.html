@@ -533,6 +533,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
     <button class="tab" data-t="team"><svg class="ic"><use href="#i-pet"/></svg>ОТРЯД<i class="dot" id="dotTeam"></i></button>
     <button class="tab" data-t="skills"><svg class="ic"><use href="#i-skill"/></svg>НАВЫКИ<i class="dot" id="dotSkill"></i></button>
     <button class="tab" data-t="quest"><svg class="ic"><use href="#i-quest"/></svg>ЦЕЛИ<i class="dot" id="dotQ"></i></button>
+    <button class="tab" data-t="altar"><svg class="ic"><use href="#i-crystal"/></svg>АЛТАРЬ</button>
   </nav>
   <div id="panels" class="off">
     <div class="pn" id="p-up"><div id="upContent"></div></div>
@@ -540,6 +541,7 @@ box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.42);display:flex;a
     <div class="pn" id="p-team"></div>
     <div class="pn" id="p-skills"></div>
     <div class="pn" id="p-quest"></div>
+    <div class="pn" id="p-altar"></div>
   </div>
 </section>
 </main>
@@ -1723,7 +1725,7 @@ const UI={tiles:{},soft:false,tkT:0,
  tab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.pn').forEach(p=>p.classList.remove('on'));
   const main=t==='main';$('#mainScreen').classList.toggle('off',!main);$('#panels').classList.toggle('off',main);
   if(!main)$('#p-'+t).classList.add('on');SND.play('tick');
-  if(t==='up')this.upPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='skills')this.skillsPanel();if(t==='quest')this.questPanel();
+  if(t==='up')this.upPanel();if(t==='hero')this.heroPanel();if(t==='team')this.teamPanel();if(t==='skills')this.skillsPanel();if(t==='quest')this.questPanel();if(t==='altar')this.altarPanel();
   requestAnimationFrame(()=>fit());},
  toast(m,c){const t=$('#tk');t.className='tk show'+(c?' '+c:'');t.textContent=m;
   clearTimeout(this.tkT);this.tkT=setTimeout(()=>{t.className='tk';},2400);},
@@ -1840,6 +1842,30 @@ const UI={tiles:{},soft:false,tkT:0,
   $$('#p-skills .sa[data-sk]').forEach(b=>b.onclick=()=>{const id=b.dataset.sk,i=game.sk.eq.indexOf(id);
    if(i>=0)game.sk.eq.splice(i,1);else{if(game.sk.eq.length>=3){UI.toast('В бою уже 3 навыка','bad');return;}game.sk.eq.push(id);if(game.sk.cd[id]===undefined)game.sk.cd[id]=0;}
    SND.play('equip');UI.all();save();});},
+  altarPanel(){
+   const a=game.altar||{knowledge:{},relics:{},guardianClaims:{},fragments:0};
+   const knowledge=[
+    ['lore1','ИСТОКИ КУЗНИ','Знания первых мастеров о силе металла.'],
+    ['lore2','ПАМЯТЬ ЭПОХ','Летопись десяти эпох и их забытых героев.'],
+    ['lore3','ТАЙНЫ КРИСТАЛЛОВ','Секреты древней энергии и её применения.'],
+    ['lore4','ЗАВЕТ ХРАНИТЕЛЕЙ','Последнее учение тех, кто охранял миры.']
+   ];
+   const relics=[
+    ['abundance','ПЕЧАТЬ ИЗОБИЛИЯ','Реликвия, связанная с накоплением ресурсов.'],
+    ['smithMemory','ПАМЯТЬ КУЗНЕЦА','Древний символ мастерства и силы ковки.'],
+    ['ages','ПЕЧАТЬ ВЕКОВ','Артефакт, хранящий силу пройденных эпох.']
+   ];
+   let h='<div class="card" style="background:linear-gradient(135deg,#594078,#2d2142);border-color:#171020;padding:12px"><span class="ci" style="font-size:27px;color:#75e5ef">✧</span><div class="ct"><b style="font-size:12px;color:#ffe29a">АЛТАРЬ КРИСТАЛЛОВ</b><span>Древняя сила, знания забытых мастеров и реликвии десяти эпох.</span></div><div style="text-align:right;font-size:9px;color:#d9c9ee;white-space:nowrap">ФРАГМЕНТЫ<br><b style="font-size:17px;color:#8ce8f0">'+fmt(a.fragments||0)+'</b></div></div>';
+   h+='<div class="note">Кристаллы: <b style="color:#8ce8f0">'+fmt(game.cry)+'</b> · На этом этапе экран ознакомительный: покупки и боевые эффекты будут подключены отдельно.</div>';
+   h+='<div class="sec">✧ Древние знания</div><div class="slist">';
+   knowledge.forEach(([id,n,d])=>{const done=!!(a.knowledge&&a.knowledge[id]);h+='<div class="sc'+(done?' act':' lk')+'"><span class="ic" style="font-size:25px">✧</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(done?'ИЗУЧЕНО':'ЗАПЕЧАТАНО')+'</span></div>';});
+   h+='</div><div class="sec" style="margin-top:11px">♜ Испытания хранителей</div><div class="note">Хранители — усиленные противники, связанные с боссами пройденных эпох. Их испытания откроют путь к древним реликвиям.</div><div class="slist">';
+   for(let i=0;i<10;i++){const unlocked=game.stats.bosses>i,claimed=!!(a.guardianClaims&&a.guardianClaims[String(i+1)]);h+='<div class="sc'+(claimed?' act':unlocked?'':' lk')+'"><span class="ic" style="font-size:24px">'+(claimed?'✦':'♜')+'</span><b>ХРАНИТЕЛЬ · ЭПОХА '+(i+1)+'</b><span>'+(unlocked?'Испытание доступно по прогрессу':'Откроется после победы над боссом эпохи')+'</span><span class="pb">'+(claimed?'ПОБЕЖДЁН':unlocked?'ГОТОВ К ИСПЫТАНИЮ':'ЗАПЕЧАТАН')+'</span></div>';}
+   h+='</div><div class="sec" style="margin-top:11px">✦ Коллекция реликвий</div><div class="slist">';
+   relics.forEach(([id,n,d])=>{const found=!!(a.relics&&a.relics[id]);h+='<div class="sc'+(found?' act':' lk')+'"><span class="ic" style="font-size:25px">✦</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(found?'НАЙДЕНА':'НЕ НАЙДЕНА')+'</span></div>';});
+   h+='</div><div class="note" style="margin-top:10px">Прогресс Алтаря сохраняется вместе с игрой. Кристаллы пока не расходуются.</div>';
+   $('#p-altar').innerHTML=h;
+  },
  questPanel(){let h='<div class="note">Цели ведут по всем механикам. Награда выдаётся автоматически. Выполнено: <b>'+game.qdone+'</b></div><div class="ql">';
   const st=Math.max(0,game.qi-2),en=Math.min(QUESTS.length,game.qi+7);
   for(let i=st;i<en;i++){const q=QUESTS[i],dn=i<game.qi,cur=i===game.qi,pr=cur?Math.min(game.qProg(q),q.g):dn?q.g:0;
