@@ -1258,13 +1258,14 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
   if(this.swing>0){this.swing+=dt/.34;if(this.swing>=1)this.swing=0;}
  }}
 /* ══════════ ENEMY ══════════ */
-class Enemy{constructor(g,boss,idx){this.g=g;this.boss=boss;this.idx=idx;
+class Enemy{constructor(g,boss,idx,guardian=false){this.g=g;this.boss=boss;this.idx=idx;this.guardian=!!guardian;
   const si=g.si(),w=g.world(),mh=MHP*Math.pow(HG,si-1),ma=MATK*Math.pow(AG,si-1);
   this.hpMax=Math.round(mh*(boss?BHP:1));this.atk=ma*(boss?BATK:1);this.rate=boss?.5:.7;
   this.gold=Math.ceil(4*Math.pow(1.2,si-1))*(boss?8:1);
   const mi=boss?2:ri(0,2),src=w.mob[mi];
   this.art=boss?{p:'demon',m:src.m,d:src.d,l:src.l}:{p:src.p,m:src.m,d:src.d,l:src.l};
-  this.name=boss?w.boss:['Чудовище','Воин','Громила'][mi];
+  this.name=this.guardian?'ХРАНИТЕЛЬ · '+w.n:(boss?w.boss:['Чудовище','Воин','Громила'][mi]);
+  if(this.guardian){this.hpMax=Math.round(this.hpMax*1.25);this.atk*=1.12;this.gold=Math.ceil(this.gold*2);}
   this.hp=this.hpMax;this.bAtk=this.atk;this.bRate=this.rate;this.rage=false;this.ft=0;
   this.ds=1-idx*.045;this.x=g.W+70+idx*54;this.entering=true;this.anchor();
   this.atkT=.9+idx*.25;this.lunge=0;this.off=0;this.done=false;this.flash=0;this.jolt=0;this.kbT=0;this.seed=Math.random()*10;this.alive=true;
@@ -1494,7 +1495,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
 class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
   // Altar data is deliberately isolated from combat and progression until its UI is added.
   this.altar={knowledge:{lore1:false,lore2:false,lore3:false,lore4:false},fragments:0,
-   relics:{abundance:false,smithMemory:false,ages:false},guardianClaims:{}};
+   relics:{abundance:false,smithMemory:false,ages:false},guardianClaims:{},guardianResults:{},active:null,returnTo:null};
   this.up={bellows:0,vault:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
@@ -1530,6 +1531,47 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   this.phase='run';this.runT=1.2;this.bossTime=0;this.hero.atkT=.5;UI.stage();UI.boss(null);
   if(this.stage===5){UI.banner('БОСС '+this.worldNum+'-5',this.world().boss+' · 30 секунд');SND.play('roar');SND.mode='boss';this.shake=6;}
   else{UI.banner('ЭТАП '+this.worldNum+'-'+this.stage,this.world().n+' · '+this.waves+' волны');SND.mode='calm';}save();}
+ startGuardian(era,resume=false){
+  era=cl(Number(era),1,10);
+  if(!resume){
+   if(game.stats.bosses<era){UI.toast('Сначала победите босса эпохи '+era,'bad');return;}
+   if(this.altar.guardianClaims[String(era)]){UI.toast('Этот хранитель уже побеждён','info');return;}
+   this.altar.returnTo={worldNum:this.worldNum,stage:this.stage,bossGate:this.bossGate};
+   this.altar.active=era;
+  }else if(!this.altar.returnTo){this.altar.active=null;return;}
+  this.guardianMode=true;this.guardianEra=era;this.worldNum=era;this.stage=5;this.bossGate=false;
+  this.wave=1;this.waves=1;this.enemies=[];this.shots=[];this.parts=[];this.bossTime=60;
+  this.phase='fight';this.hero.hp=this.hero.hpMax;this.hero.atkT=.5;
+  SKILLS.forEach(sk=>this.sk.cd[sk.id]=0);
+  const guardian=new Enemy(this,true,0,true);guardian.x=this.W+70;guardian.anchor();this.enemies.push(guardian);
+  UI.boss(guardian);UI.stage();UI.banner('ИСПЫТАНИЕ ХРАНИТЕЛЯ',ERA[era-1].n+' · 60 секунд');SND.mode='boss';SND.play('roar');this.shake=8;
+  UI.altarPanel();save();flushCloud();
+ },
+ resumeGuardian(){if(this.altar.active&&this.altar.returnTo)this.startGuardian(this.altar.active,true);},
+ finishGuardian(won){
+  const era=this.guardianEra||this.altar.active;if(!era)return;
+  const key=String(era),old=this.altar.guardianResults[key]||{attempts:0,wins:0,bestTime:0};
+  old.attempts=(old.attempts||0)+1;old.last=won?'ПОБЕДА':'ПОРАЖЕНИЕ';
+  if(won){
+   const elapsed=Math.max(0,60-this.bossTime);
+   old.wins=(old.wins||0)+1;old.bestTime=old.bestTime?Math.min(old.bestTime,elapsed):elapsed;old.clearedAt=Date.now();
+   if(!this.altar.guardianClaims[key]){
+    const gold=Math.round(120*Math.pow(1.38,era-1)),cry=3+era*2,ham=3+era;
+    this.gold+=gold;this.cry+=cry;this.forge.give(ham,true);this.altar.fragments=Math.min(1000000,(this.altar.fragments||0)+1);
+    this.altar.guardianClaims[key]=true;
+    const relic=({3:'abundance',6:'smithMemory',10:'ages'})[era];
+    if(relic)this.altar.relics[relic]=true;
+    UI.toast('Хранитель повержен! +'+fmt(gold)+' золота · +'+cry+' кристаллов · +'+ham+' молотов · +1 фрагмент','epic');
+    if(relic)UI.banner('РЕЛИКВИЯ ПОЛУЧЕНА',({abundance:'Печать изобилия',smithMemory:'Память кузнеца',ages:'Печать веков'})[relic]);
+   }
+  }else UI.toast('Испытание не пройдено. Можно попробовать снова.','bad');
+  this.altar.guardianResults[key]=old;
+  const back=this.altar.returnTo||{worldNum:1,stage:1,bossGate:false};
+  this.altar.active=null;this.altar.returnTo=null;this.guardianMode=false;this.guardianEra=0;
+  this.worldNum=cl(back.worldNum||1,1,10);this.stage=cl(back.stage||1,1,5);this.bossGate=!!back.bossGate;
+  this.bossTime=0;this.enemies=[];this.shots=[];this.phase='run';this.hero.hp=won?Math.max(1,this.hero.hp):this.hero.hpMax;
+  UI.boss(null);SND.mode='calm';UI.res();this.begin();UI.altarPanel();save();flushCloud();
+ },
  spawn(){this.wave++;this.enemies=[];
   if(this.stage===5){this.enemies.push(new Enemy(this,true,0));this.bossTime=BTIME;UI.boss(this.enemies[0]);}
   else{const n=this.wave>=3?4:3;for(let i=0;i<n;i++)this.enemies.push(new Enemy(this,false,i));
@@ -1607,6 +1649,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   for(let i=0;i<8;i++)this.part(new P({x:cx+rnd(-12,12),y:cy+rnd(-10,10),vx:rnd(-130,150),vy:-rnd(140,260),g:620,life:rnd(.6,1),size:rnd(3.2,5),kind:'coin',rot:rnd(0,6),spin:rnd(6,13)}));
   for(let i=0;i<10;i++)this.part(new P({x:cx,y:cy,vx:rnd(-170,170),vy:rnd(-220,-40),g:430,life:rnd(.35,.7),size:rnd(2,4.2),col:i%2?e.art.m:'#fff6e4'}));
   this.part(new P({x:cx,y:cy,kind:'ring',life:.42,col:'#fff6e4'}));
+  if(this.guardianMode&&e.guardian){this.stats.kills++;this.finishGuardian(true);return;}
   this.stats.kills++;const gain=Math.ceil(e.gold*(1+this.hero.gold/100));this.gold+=gain;
   this.part(new P({x:cx+34,y:this.gy-e.ph()*.7,vx:70,vy:-70,g:50,life:.55,size:12,col:'#ffd451',txt:'+'+fmt(gain),icon:'coin'}));
   const hd=e.boss?8:2;this.forge.give(hd);
@@ -1619,10 +1662,10 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   const b=Math.ceil(6*Math.pow(1.2,this.si()-1));this.gold+=b;this.hero.calc();
   UI.banner('ЭТАП ПРОЙДЕН',this.stage===4&&this.bossGate?'фармите и вызовите босса':'+'+fmt(b)+' золота');
   SND.play('clear');this.checkQ();UI.all();save();}
- timeout(){this.bossGate=true;this.stage=4;this.bossTime=0;this.enemies=[];this.hero.hp=this.hero.hpMax;
+ timeout(){if(this.guardianMode){this.finishGuardian(false);return;}this.bossGate=true;this.stage=4;this.bossTime=0;this.enemies=[];this.hero.hp=this.hero.hpMax;
   $('#veilT').textContent='ВРЕМЯ ВЫШЛО';$('#veilS').textContent='Босс не убит за 30 секунд. Не хватает урона! Фармите '+this.worldNum+'-4 и куйте оружие.';
   this.phase='dead';this.deadT=2.4;$('#veil').classList.add('show');SND.play('fail');SND.mode='calm';UI.boss(null);UI.stage();save();}
- die(){if(this.stage===5){this.bossGate=true;this.stage=4;this.bossTime=0;
+ die(){if(this.guardianMode){this.finishGuardian(false);return;}if(this.stage===5){this.bossGate=true;this.stage=4;this.bossTime=0;
    $('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Босс слишком силён. Фармите этап '+this.worldNum+'-4 и куйте снаряжение.';}
   else if(this.stage>1){this.stage--;$('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Отступление на этап '+this.worldNum+'-'+this.stage+' для фарма и ковки.';}
   else{$('#veilT').textContent='ГЕРОЙ ПАЛ';$('#veilS').textContent='Возрождение на этапе 1-1. Выкуйте экипировку!';}
@@ -1754,7 +1797,7 @@ const UI={tiles:{},soft:false,tkT:0,
   const p=[];if(q.r.gold)p.push(ic('coin')+fmt(q.r.gold));if(q.r.ham)p.push(ic('hammer')+q.r.ham);if(q.r.cry)p.push(ic('crystal')+q.r.cry);
   $('#qRew').innerHTML=p.join(' ');$('#qFill').style.width=cl(cur/q.g*100,0,100)+'%';},
  boss(e){if(!e){$('#boss').classList.remove('show');return;}$('#bossN').innerHTML=ic('boss')+'<span>'+e.name+'</span>';
-  $('#bossN').classList.remove('rage');$('#bossF').style.width='100%';$('#bossT').textContent=BTIME.toFixed(1);$('#bossT').classList.remove('low');},
+  $('#bossN').classList.remove('rage');$('#bossF').style.width='100%';$('#bossT').textContent=game.bossTime.toFixed(1);$('#bossT').classList.remove('low');},
  unlocks(){const b=game.stats.bosses;
   if(b===1)this.toast('ОТКРЫТО: Кольцо, Авто-ковка, Вихрь!','epic');
   if(b===2)this.toast('ОТКРЫТО: Амулет, Метеорит, Питомцы!','epic');
@@ -1871,12 +1914,19 @@ const UI={tiles:{},soft:false,tkT:0,
      (!done&&prev?'<button class="mb cb" type="button" data-study="'+id+'" '+(can?'':'disabled')+' style="margin-top:5px;width:100%;padding:7px;font-size:10px">ИЗУЧИТЬ ЗА '+cost+' '+ic('crystal')+'</button>':'')+'</div>';
    });
    h+='</div><div class="sec" style="margin-top:11px">♜ Испытания хранителей</div><div class="note">Хранители — усиленные противники, связанные с боссами пройденных эпох. Их испытания откроют путь к древним реликвиям.</div><div class="slist">';
-   for(let i=0;i<10;i++){const unlocked=game.stats.bosses>i,claimed=!!(a.guardianClaims&&a.guardianClaims[String(i+1)]);h+='<div class="sc'+(claimed?' act':unlocked?'':' lk')+'"><span class="ic" style="font-size:24px">'+(claimed?'✦':'♜')+'</span><b>ХРАНИТЕЛЬ · ЭПОХА '+(i+1)+'</b><span>'+(unlocked?'Испытание доступно по прогрессу':'Откроется после победы над боссом эпохи')+'</span><span class="pb">'+(claimed?'ПОБЕЖДЁН':unlocked?'ГОТОВ К ИСПЫТАНИЮ':'ЗАПЕЧАТАН')+'</span></div>';}
+   for(let i=0;i<10;i++){
+    const era=i+1,key=String(era),unlocked=game.stats.bosses>=era,claimed=!!(a.guardianClaims&&a.guardianClaims[key]),res=(a.guardianResults&&a.guardianResults[key])||{};
+    const state=claimed?'ПОБЕЖДЁН':unlocked?'ГОТОВ К БОЮ':'ЗАПЕЧАТАН';
+    const detail=claimed?'Победа · попыток: '+(res.attempts||1)+' · лучшее время: '+(res.bestTime?res.bestTime.toFixed(1)+' с':'—'):unlocked?'Награда: золото, кристаллы, молоты и фрагмент':'Откроется после победы над боссом эпохи '+era;
+    h+='<div class="sc'+(claimed?' act':unlocked?'':' lk')+'"><span class="ic" style="font-size:24px">'+(claimed?'✦':'♜')+'</span><b>ХРАНИТЕЛЬ · ЭПОХА '+era+'</b><span>'+detail+'</span><span class="pb">'+state+'</span>'+
+     (!claimed&&unlocked?'<button class="mb cb" type="button" data-guardian="'+era+'" style="margin-top:5px;width:100%;padding:7px;font-size:10px">ВЫЗВАТЬ НА БОЙ</button>':'')+'</div>';
+   }
    h+='</div><div class="sec" style="margin-top:11px">✦ Коллекция реликвий</div><div class="slist">';
    relics.forEach(([id,n,d])=>{const found=!!(a.relics&&a.relics[id]);h+='<div class="sc'+(found?' act':' lk')+'"><span class="ic" style="font-size:25px">✦</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(found?'НАЙДЕНА':'НЕ НАЙДЕНА')+'</span></div>';});
    h+='</div><div class="note" style="margin-top:10px">Изученные знания сохраняются вместе с игрой. Покупка расходует кристаллы навсегда.</div>';
    $('#p-altar').innerHTML=h;
-   $$('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
+   $('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
+   $('#p-altar [data-guardian]').forEach(b=>b.onclick=()=>game.startGuardian(Number(b.dataset.guardian)));
   },
  questPanel(){let h='<div class="note">Цели ведут по всем механикам. Награда выдаётся автоматически. Выполнено: <b>'+game.qdone+'</b></div><div class="ql">';
   const st=Math.max(0,game.qi-2),en=Math.min(QUESTS.length,game.qi+7);
@@ -2064,6 +2114,13 @@ function load(){
    ['abundance','smithMemory','ages'].forEach(k=>game.altar.relics[k]=ar[k]===true);
    game.altar.fragments=Number.isFinite(d.altar.fragments)?cl(Math.floor(d.altar.fragments),0,1000000):0;
    if(ag&&typeof ag==='object'&&!Array.isArray(ag))Object.keys(ag).slice(0,10).forEach(k=>{if(/^\\d+$/.test(k)&&ag[k]===true)game.altar.guardianClaims[k]=true;});
+   const gr=d.altar.guardianResults||{};
+   for(let n=1;n<=10;n++){const v=gr[String(n)];if(v&&typeof v==='object')game.altar.guardianResults[String(n)]={attempts:cl(Math.floor(v.attempts||0),0,100000),wins:cl(Math.floor(v.wins||0),0,100000),bestTime:cl(Number(v.bestTime)||0,0,60),last:v.last==='ПОБЕДА'?'ПОБЕДА':v.last==='ПОРАЖЕНИЕ'?'ПОРАЖЕНИЕ':null,clearedAt:Number(v.clearedAt)||0};}
+   const active=Number(d.altar.active);
+   if(Number.isInteger(active)&&active>=1&&active<=10&&d.altar.returnTo&&typeof d.altar.returnTo==='object'&&!game.altar.guardianClaims[String(active)]){
+    const rt=d.altar.returnTo,worldNum=Number(rt.worldNum),stage=Number(rt.stage);
+    if(Number.isInteger(worldNum)&&worldNum>=1&&worldNum<=10&&Number.isInteger(stage)&&stage>=1&&stage<=5){game.altar.active=active;game.altar.returnTo={worldNum,stage,bossGate:!!rt.bossGate};}
+   }
   }
   if(d.up)for(const k in game.up)if(typeof d.up[k]==='number')game.up[k]=d.up[k];
   if(d.stats)for(const k in game.stats)if(typeof d.stats[k]==='number')game.stats[k]=d.stats[k];
@@ -2149,7 +2206,7 @@ async function bootGame(){
  await initPikabu();
  UI.init();load();fit();UI.audio();updatePlatformPause();
  $('#spd').textContent=game.speed+'×';$('#spd').classList.toggle('on',game.speed===2);
- UI.all();game.begin();
+ UI.all();if(game.altar.active&&game.altar.returnTo)game.resumeGuardian();else game.begin();
  if(platformSDK&&platformSDK.storage&&!cloudSaveData)save();
  if(pendingOff){game.gold+=pendingOff.gold;game.forge.give(pendingOff.ham);UI.all();
   UI.offline(pendingOff.sec,pendingOff.gold,pendingOff.ham);pendingOff=null;}
