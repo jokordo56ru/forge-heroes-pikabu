@@ -1558,7 +1558,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
    const elapsed=Math.max(0,60-this.bossTime);
    old.wins=(old.wins||0)+1;old.bestTime=old.bestTime?Math.min(old.bestTime,elapsed):elapsed;old.clearedAt=Date.now();
    if(!this.altar.guardianClaims[key]){
-    const gold=Math.round(120*Math.pow(1.38,era-1)),cry=3+era*2,ham=3+era;
+    const gold=Math.ceil(4*Math.pow(1.2,era*5-1))*16,cry=(3+era*2)*2,ham=16;
     this.gold+=gold;this.cry+=cry;this.forge.give(ham,true);this.altar.fragments=Math.min(1000000,(this.altar.fragments||0)+1);
     this.altar.guardianClaims[key]=true;
     const relic=({3:'abundance',6:'smithMemory',10:'ages'})[era];
