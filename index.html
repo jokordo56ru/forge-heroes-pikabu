@@ -1225,7 +1225,7 @@ class Forge{constructor(){this.level=1;this.exp=0;this.ham=12;this.acc=0;this.ca
    const ch=chances(this.level);let b=0;for(let i=9;i>=0;i--)if(ch[i]>0){b=i;break;}
    UI.banner('КУЗНИЦА '+this.level,TIER[b].n.toUpperCase()+' ДОСТУПЕН');g.flash=.5;g.flashC='#ffd451';g.checkQ();UI.all();save();}}}
  give(n,overflow=false){this.ham=overflow?this.ham+n:Math.min(this.cap,this.ham+n);}
- addExp(n){if(this.level>=FMAX)return;const relic=this.g.altar&&this.g.altar.relics&&this.g.altar.relics.smithMemory;const gain=relic?Math.max(1,Math.round(n*1.1)):n;this.exp=Math.min(this.need(),this.exp+gain);}
+ addExp(n,g){if(this.level>=FMAX)return;const relic=g&&g.altar&&g.altar.relics&&g.altar.relics.smithMemory;const gain=relic?Math.max(1,Math.round(n*1.1)):n;this.exp=Math.min(this.need(),this.exp+gain);}
  can(g){return this.level<FMAX&&!this.up&&this.exp>=this.need()&&g.gold>=this.cost();}}
 /* ══════════ HERO ══════════ */
 class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=null);
@@ -1720,7 +1720,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
    if(this.auto.minTier>1&&it.tier>=this.auto.minTier)stop=true;
    if(this.auto.onlyHigh&&it.pow()>(cur?cur.pow():0))stop=true;
    if(stop){this.auto.paused=true;UI.compare(it);}else this.autoSell(it);}else UI.compare(it);}
- autoSell(it){const g=Math.ceil(it.val);this.gold+=g;this.stats.sold++;this.forge.addExp(it.exp());
+ autoSell(it){const g=Math.ceil(it.val);this.gold+=g;this.stats.sold++;this.forge.addExp(it.exp(),this);
   if(it.tier>=5)this.cry++;const hp=R.hit();
   this.spark(new P({x:hp.x,y:hp.y-24,vy:-48,life:.6,size:12,col:'#ffd451',txt:'+'+fmt(g),icon:'coin'}));SND.play('coin');}
  startUp(){const f=this.forge;if(f.level>=FMAX){UI.toast('Кузница максимального уровня','info');return;}
@@ -2041,12 +2041,12 @@ function delta(it,old){if(!old)return'<div class="dlt good">+'+fmt(it.pow())+' C
 function fillCardArt(items){$$('#mB .ic2').forEach((cd,i)=>{const it=items[i];if(!it)return;
  const a=cd.querySelector('.art');if(a){a.innerHTML='';a.appendChild(iconFor(it.slot,it.tier));}});}
 function equip(it){const old=game.hero.eq[it.slot];
- if(old){game.gold+=old.val;game.stats.sold++;game.forge.addExp(old.exp());if(old.tier>=5)game.cry++;
+ if(old){game.gold+=old.val;game.stats.sold++;game.forge.addExp(old.exp(),game);if(old.tier>=5)game.cry++;
   UI.toast('Старый предмет переплавлен: +'+fmt(old.val)+' золота','gold');}
  game.hero.eq[it.slot]=it;game.hero.calc();UI.pop(it.slot);SND.play('equip');
  UI.toast('Надето: '+it.name+' [T'+it.tier+']',it.tier>=8?'epic':'info');
  game.checkQ();UI.close();if(game.tut===1)UI.tutAdvance(2);UI.all();save();}
-function sell(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp());
+function sell(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp(),game);
  let m='Переплавлено: +'+fmt(it.val)+' золота, +'+it.exp()+' опыта';
  if(it.tier>=5){game.cry++;m+=', +1 кристалл';}
  SND.play('coin');UI.toast(m,it.tier>=5?'cry':'gold');game.checkQ();UI.close();if(game.tut===2&&game.forge.exp>=game.forge.need())UI.tutAdvance(3);UI.all();save();}
