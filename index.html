@@ -1237,7 +1237,12 @@ class Hero{constructor(g){this.g=g;this.eq={};SLOTS.forEach(s=>this.eq[s.id]=nul
    else if(k==='vamp')vamp+=v;else if(k==='block')block+=v;else if(k==='hpPct')hpp+=v;};
   for(const s of SLOTS){const it=this.eq[s.id];if(!it)continue;hp+=it.hp;atk+=it.atk;for(const b of it.subs)add(b.k,b.v);}
   const p=g.petDef();if(p)for(const k in p.b)add(k,p.b[k]);
+  const lore=g.altar&&g.altar.knowledge||{};
+  if(lore.lore1)gold+=5;
+  if(lore.lore4)crit+=3;
   hp*=1+hpp/100;atk*=1+.04*g.up.whet;hp*=1+.05*g.up.temper;
+  if(lore.lore2)atk*=1.02;
+  if(lore.lore3)hp*=1.03;
   this.atk=Math.round(atk);this.hpMax=Math.round(hp);
   this.crit=Math.min(85,Math.round(crit*10)/10);this.cdmg=Math.round(cdmg);this.aspd=Math.round(aspd);this.gold=Math.round(gold);
   this.double=Math.min(90,Math.round(dbl*10)/10);this.vamp=Math.min(60,Math.round(vamp*10)/10);
@@ -1845,10 +1850,10 @@ const UI={tiles:{},soft:false,tkT:0,
   altarPanel(){
    const a=game.altar||{knowledge:{},relics:{},guardianClaims:{},fragments:0};
    const knowledge=[
-    ['lore1','ИСТОКИ КУЗНИ','Знания первых мастеров о силе металла.'],
-    ['lore2','ПАМЯТЬ ЭПОХ','Летопись десяти эпох и их забытых героев.'],
-    ['lore3','ТАЙНЫ КРИСТАЛЛОВ','Секреты древней энергии и её применения.'],
-    ['lore4','ЗАВЕТ ХРАНИТЕЛЕЙ','Последнее учение тех, кто охранял миры.']
+    ['lore1','ИСТОКИ КУЗНИ','+5% к золоту за победу над противниками.','ЗОЛОТО',10],
+    ['lore2','ПАМЯТЬ ЭПОХ','+2% к базовой силе атаки героя.','АТАКА',20],
+    ['lore3','ТАЙНЫ КРИСТАЛЛОВ','+3% к максимальному здоровью героя.','ЗДОРОВЬЕ',35],
+    ['lore4','ЗАВЕТ ХРАНИТЕЛЕЙ','+3 процентных пункта к шансу критического удара.','КРИТ',55]
    ];
    const relics=[
     ['abundance','ПЕЧАТЬ ИЗОБИЛИЯ','Реликвия, связанная с накоплением ресурсов.'],
@@ -1856,15 +1861,22 @@ const UI={tiles:{},soft:false,tkT:0,
     ['ages','ПЕЧАТЬ ВЕКОВ','Артефакт, хранящий силу пройденных эпох.']
    ];
    let h='<div class="card" style="background:linear-gradient(135deg,#594078,#2d2142);border-color:#171020;padding:12px"><span class="ci" style="font-size:27px;color:#75e5ef">✧</span><div class="ct"><b style="font-size:12px;color:#ffe29a">АЛТАРЬ КРИСТАЛЛОВ</b><span>Древняя сила, знания забытых мастеров и реликвии десяти эпох.</span></div><div style="text-align:right;font-size:9px;color:#d9c9ee;white-space:nowrap">ФРАГМЕНТЫ<br><b style="font-size:17px;color:#8ce8f0">'+fmt(a.fragments||0)+'</b></div></div>';
-   h+='<div class="note">Кристаллы: <b style="color:#8ce8f0">'+fmt(game.cry)+'</b> · На этом этапе экран ознакомительный: покупки и боевые эффекты будут подключены отдельно.</div>';
+   h+='<div class="note">Кристаллы: <b style="color:#8ce8f0">'+fmt(game.cry)+'</b> · Знания изучаются по порядку. Эффекты постоянные и сохраняются между запусками.</div>';
    h+='<div class="sec">✧ Древние знания</div><div class="slist">';
-   knowledge.forEach(([id,n,d])=>{const done=!!(a.knowledge&&a.knowledge[id]);h+='<div class="sc'+(done?' act':' lk')+'"><span class="ic" style="font-size:25px">✧</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(done?'ИЗУЧЕНО':'ЗАПЕЧАТАНО')+'</span></div>';});
+   knowledge.forEach(([id,n,d,stat,cost],i)=>{
+    const done=!!(a.knowledge&&a.knowledge[id]),prev=i===0||!!(a.knowledge&&a.knowledge[knowledge[i-1][0]]);
+    const can=!done&&prev&&game.cry>=cost;
+    const state=done?'ИЗУЧЕНО':!prev?'ТРЕБУЕТСЯ ПРЕДЫДУЩЕЕ ЗНАНИЕ':game.cry<cost?'НУЖНО '+cost+' КРИСТАЛЛОВ':'ДОСТУПНО';
+    h+='<div class="sc'+(done?' act':can?'':' lk')+'"><span class="ic" style="font-size:25px">✧</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+stat+' · '+state+'</span>'+
+     (!done&&prev?'<button class="mb cb" type="button" data-study="'+id+'" '+(can?'':'disabled')+' style="margin-top:5px;width:100%;padding:7px;font-size:10px">ИЗУЧИТЬ ЗА '+cost+' '+ic('crystal')+'</button>':'')+'</div>';
+   });
    h+='</div><div class="sec" style="margin-top:11px">♜ Испытания хранителей</div><div class="note">Хранители — усиленные противники, связанные с боссами пройденных эпох. Их испытания откроют путь к древним реликвиям.</div><div class="slist">';
    for(let i=0;i<10;i++){const unlocked=game.stats.bosses>i,claimed=!!(a.guardianClaims&&a.guardianClaims[String(i+1)]);h+='<div class="sc'+(claimed?' act':unlocked?'':' lk')+'"><span class="ic" style="font-size:24px">'+(claimed?'✦':'♜')+'</span><b>ХРАНИТЕЛЬ · ЭПОХА '+(i+1)+'</b><span>'+(unlocked?'Испытание доступно по прогрессу':'Откроется после победы над боссом эпохи')+'</span><span class="pb">'+(claimed?'ПОБЕЖДЁН':unlocked?'ГОТОВ К ИСПЫТАНИЮ':'ЗАПЕЧАТАН')+'</span></div>';}
    h+='</div><div class="sec" style="margin-top:11px">✦ Коллекция реликвий</div><div class="slist">';
    relics.forEach(([id,n,d])=>{const found=!!(a.relics&&a.relics[id]);h+='<div class="sc'+(found?' act':' lk')+'"><span class="ic" style="font-size:25px">✦</span><b>'+n+'</b><span>'+d+'</span><span class="pb">'+(found?'НАЙДЕНА':'НЕ НАЙДЕНА')+'</span></div>';});
    h+='</div><div class="note" style="margin-top:10px">Прогресс Алтаря сохраняется вместе с игрой. Кристаллы пока не расходуются.</div>';
    $('#p-altar').innerHTML=h;
+   $('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
   },
  questPanel(){let h='<div class="note">Цели ведут по всем механикам. Награда выдаётся автоматически. Выполнено: <b>'+game.qdone+'</b></div><div class="ql">';
   const st=Math.max(0,game.qi-2),en=Math.min(QUESTS.length,game.qi+7);
@@ -1936,6 +1948,18 @@ const UI={tiles:{},soft:false,tkT:0,
    '<div class="mr"><button class="mb eq" id="ofOk">'+ic('chest')+'ЗАБРАТЬ</button></div>';
   $('#scrim').classList.add('show');$('#ofOk').onclick=()=>{this.close();SND.play('coin');};},
  close(){$('#scrim').classList.remove('show');game.modal=false;if(game.auto.on)game.auto.paused=false;}};
+function studyAltarKnowledge(id){
+ const defs=[{id:'lore1',cost:10,name:'Истоки кузни'},{id:'lore2',cost:20,name:'Память эпох'},{id:'lore3',cost:35,name:'Тайны кристаллов'},{id:'lore4',cost:55,name:'Завет хранителей'}];
+ const i=defs.findIndex(x=>x.id===id),d=defs[i];
+ if(!d||game.altar.knowledge[id])return;
+ if(i>0&&!game.altar.knowledge[defs[i-1].id]){UI.toast('Сначала изучите предыдущее знание','bad');return;}
+ if(game.cry<d.cost){UI.toast('Недостаточно кристаллов','bad');return;}
+ game.cry-=d.cost;game.altar.knowledge[id]=true;
+ const hp=game.hero.hp/game.hero.hpMax;
+ game.hero.calc();game.hero.hp=Math.min(game.hero.hpMax,Math.round(game.hero.hpMax*hp));
+ SND.play('quest');UI.toast('Изучено: '+d.name,'cry');
+ UI.res();UI.altarPanel();save();
+}
 function itemCard(it,mode,other){const T=TIER[it.tier-1];
  const df=(a,b,dec)=>{if(a>b)return'<span class="df up">'+ic('up')+'+'+(dec?((a-b).toFixed(dec)):(a-b))+'</span>';
   if(a<b)return'<span class="df dn">'+ic('down')+(dec?((a-b).toFixed(dec)):(a-b))+'</span>';return'<span class="df eq">'+ic('eq')+'</span>';};
