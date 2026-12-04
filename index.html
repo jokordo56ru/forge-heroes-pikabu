@@ -1546,8 +1546,8 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   const guardian=new Enemy(this,true,0,true);guardian.x=this.W+70;guardian.anchor();this.enemies.push(guardian);
   UI.boss(guardian);UI.stage();UI.banner('ИСПЫТАНИЕ ХРАНИТЕЛЯ',ERA[era-1].n+' · 60 секунд');SND.mode='boss';SND.play('roar');this.shake=8;
   UI.altarPanel();save();flushCloud();
- },
- resumeGuardian(){if(this.altar.active&&this.altar.returnTo)this.startGuardian(this.altar.active,true);},
+ }
+ resumeGuardian(){if(this.altar.active&&this.altar.returnTo)this.startGuardian(this.altar.active,true);}
  finishGuardian(won){
   const era=this.guardianEra||this.altar.active;if(!era)return;
   const key=String(era),old=this.altar.guardianResults[key]||{attempts:0,wins:0,bestTime:0};
@@ -1571,7 +1571,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   this.worldNum=cl(back.worldNum||1,1,10);this.stage=cl(back.stage||1,1,5);this.bossGate=!!back.bossGate;
   this.bossTime=0;this.enemies=[];this.shots=[];this.phase='run';this.hero.hp=won?Math.max(1,this.hero.hp):this.hero.hpMax;
   UI.boss(null);SND.mode='calm';UI.res();this.begin();UI.altarPanel();save();flushCloud();
- },
+ }
  spawn(){this.wave++;this.enemies=[];
   if(this.stage===5){this.enemies.push(new Enemy(this,true,0));this.bossTime=BTIME;UI.boss(this.enemies[0]);}
   else{const n=this.wave>=3?4:3;for(let i=0;i<n;i++)this.enemies.push(new Enemy(this,false,i));
