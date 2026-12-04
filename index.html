@@ -1958,7 +1958,7 @@ function studyAltarKnowledge(id){
  const hp=game.hero.hp/game.hero.hpMax;
  game.hero.calc();game.hero.hp=Math.min(game.hero.hpMax,Math.round(game.hero.hpMax*hp));
  SND.play('quest');UI.toast('Изучено: '+d.name,'cry');
- UI.res();UI.altarPanel();save();
+ UI.res();UI.altarPanel();save();flushCloud();
 }
 function itemCard(it,mode,other){const T=TIER[it.tier-1];
  const df=(a,b,dec)=>{if(a>b)return'<span class="df up">'+ic('up')+'+'+(dec?((a-b).toFixed(dec)):(a-b))+'</span>';
