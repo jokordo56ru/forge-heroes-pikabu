@@ -1537,6 +1537,8 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
    if(this.altar.active){UI.toast('Испытание уже идёт','bad');return;}
    if(game.stats.bosses<era){UI.toast('Сначала победите босса эпохи '+era,'bad');return;}
    if(this.altar.guardianClaims[String(era)]){UI.toast('Этот хранитель уже побеждён','info');return;}
+   // Show the combat scene instead of leaving the Altar panel over it.
+   UI.tab('main');
    this.guardianSuspended={worldNum:this.worldNum,stage:this.stage,bossGate:this.bossGate,phase:this.phase,wave:this.wave,waves:this.waves,runT:this.runT,gapT:this.gapT,clearT:this.clearT,deadT:this.deadT,bossTime:this.bossTime,enemies:this.enemies,shots:this.shots,parts:this.parts,heroHp:this.hero.hp,heroAtkT:this.hero.atkT,skillCd:{...this.sk.cd}};
    this.altar.returnTo={worldNum:this.worldNum,stage:this.stage,bossGate:this.bossGate};
    this.altar.active=era;
