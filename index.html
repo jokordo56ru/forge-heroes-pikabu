@@ -2050,7 +2050,7 @@ function sell(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp()
  let m='Переплавлено: +'+fmt(it.val)+' золота, +'+it.exp()+' опыта';
  if(it.tier>=5){game.cry++;m+=', +1 кристалл';}
  SND.play('coin');UI.toast(m,it.tier>=5?'cry':'gold');game.checkQ();UI.close();if(game.tut===2&&game.forge.exp>=game.forge.need())UI.tutAdvance(3);UI.all();save();}
-function sellWorn(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp());if(it.tier>=5)game.cry++;
+function sellWorn(it){game.gold+=it.val;game.stats.sold++;game.forge.addExp(it.exp(),game);if(it.tier>=5)game.cry++;
  game.hero.eq[it.slot]=null;game.hero.calc();SND.play('coin');UI.toast('Переплавлено: +'+fmt(it.val)+' золота','gold');
  game.checkQ();UI.close();if(game.tut===2&&game.forge.exp>=game.forge.need())UI.tutAdvance(3);UI.all();save();}
 /* ══════════ SAVE ══════════ */
