@@ -740,6 +740,11 @@ const QUESTS=[
 {t:'Победить 12 Боссов',ty:'bosses',g:12,r:{gold:40000,cry:140}},
 {t:'Улучшить кузницу до 30 ур.',ty:'flv',g:30,r:{cry:220}},
 {t:'Выковать Divine-предмет',ty:'tier',g:10,r:{gold:120000,cry:300}}];
+const LATE_TRIALS=[
+ {id:'cosmos',n:'РУБЕЖ КОСМОСА',era:5,forge:18,tier:5,frag:2,cry:52,ham:20,gold:10176,desc:'Победить Хранителя Космической эры, развить кузницу до 18 уровня и создать предмет 5-го тира.'},
+ {id:'multiverse',n:'ПРЕДЕЛ МУЛЬТИВСЕЛЕННОЙ',era:7,forge:25,tier:7,frag:4,cry:68,ham:24,gold:63008,desc:'Победить Хранителя Мультивселенной, развить кузницу до 25 уровня и создать предмет 7-го тира.'},
+ {id:'divine',n:'ВОСХОЖДЕНИЕ ТВОРЦА',era:10,forge:35,tier:10,frag:8,cry:92,ham:32,gold:970720,desc:'Победить Хранителя Божественной эпохи, достичь 35 уровня кузницы и создать Божественный предмет.'}
+];
 const KEY='forge_hero_v6',FMAX=35;
 /* ── BALANCE: 1-3 passable with 2–3 tier-1 items, wall at boss 1-5 ── */
 const MHP=30,MATK=3.2,HG=1.30,AG=1.25,BHP=6.0,BATK=3.2,BTIME=30;
@@ -1497,7 +1502,7 @@ const R={W:320,H:300,gy:270,hz:210,normS:1,bossS:1,heroS:1,stopBase:150,rankStep
 class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.worldNum=1;this.stage=1;this.bossGate=false;
   // Altar data is deliberately isolated from combat and progression until its UI is added.
   this.altar={knowledge:{lore1:false,lore2:false,lore3:false,lore4:false},fragments:0,
-   relics:{abundance:false,smithMemory:false,ages:false},guardianClaims:{},guardianResults:{},active:null,returnTo:null};
+   relics:{abundance:false,smithMemory:false,ages:false},guardianClaims:{},guardianResults:{},trialClaims:{},active:null,returnTo:null};
   this.up={bellows:0,vault:0,whet:0,temper:0};this.stats={kills:0,bosses:0,forges:0,sold:0,bestTier:1};
   this.found={};this.qi=0;this.qdone=0;this.auto={on:false,paused:false,minTier:1,onlyHigh:true};
   this.sk={eq:['heal'],cd:{}};this.autoCast=false;this.pet=null;this.speed=1;
@@ -1519,7 +1524,18 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
   case'bosses':return this.stats.bosses;case'autoOn':return this.auto.on?1:0;case'ring':return this.hero.eq.ring?1:0;
   case'tier':return this.stats.bestTier;case'ups':return this.up.bellows+this.up.vault+this.up.whet+this.up.temper;
   case'pet':return this.pet?1:0;}return 0;}
- checkQ(){const q=this.quest();if(this.qProg(q)<q.g)return;const r=q.r,ps=[];
+ checkLateTrials(){
+  const claims=this.altar.trialClaims||(this.altar.trialClaims={});let changed=false;
+  for(const t of LATE_TRIALS){
+   if(claims[t.id])continue;
+   if(!this.altar.guardianClaims[String(t.era)]||this.forge.level<t.forge||this.stats.bestTier<t.tier)continue;
+   claims[t.id]=true;this.gold+=t.gold;this.cry+=t.cry;this.forge.give(t.ham,true);
+   this.altar.fragments=Math.min(1000000,(this.altar.fragments||0)+t.frag);
+   SND.play('quest');UI.toast('ИСПЫТАНИЕ ПРОЙДЕНО · '+t.n,'quest');this.flash=.35;this.flashC='#7fe8dc';changed=true;
+  }
+  if(changed){UI.questPanel();save();flushCloud();}
+ }
+ checkQ(){this.checkLateTrials();const q=this.quest();if(this.qProg(q)<q.g)return;const r=q.r,ps=[];
   if(r.gold){this.gold+=r.gold;ps.push('+'+fmt(r.gold)+' золота');}
   if(r.ham){this.forge.give(r.ham,true);ps.push('+'+r.ham+' молотов');}
   if(r.cry){this.cry+=r.cry;ps.push('+'+r.cry+' кристаллов');}
@@ -1947,6 +1963,13 @@ const UI={tiles:{},soft:false,tkT:0,
    const p=[];if(q.r.gold)p.push(ic('coin')+fmt(q.r.gold));if(q.r.ham)p.push(ic('hammer')+q.r.ham);if(q.r.cry)p.push(ic('crystal')+q.r.cry);
    h+='<div class="qi'+(cur?' cur':'')+(dn?' dn':'')+'"><span class="qn2">'+(dn?ic('check'):i+1)+'</span><span class="qt2"><b>'+q.t+'</b><span>'+(dn?'Выполнено':cur?'Прогресс: '+fmt(pr)+' / '+fmt(q.g):'Впереди')+'</span></span><span class="qr2">'+p.join('<br>')+'</span></div>';}
   if(game.qi>=QUESTS.length){const q=game.quest();h+='<div class="qi cur"><span class="qn2">∞</span><span class="qt2"><b>'+q.t+'</b><span>'+fmt(game.qProg(q))+' / '+fmt(q.g)+'</span></span><span class="qr2">'+ic('coin')+fmt(q.r.gold)+'</span></div>';}
+  h+='</div><div class="sec" style="margin-top:12px">✦ ИСПЫТАНИЯ ПОЗДНИХ ЭПОХ</div><div class="note">Три рубежа мастерства. Для победы нужны реликвия хранителя, развитие кузницы и предмет соответствующего тира. Награда выдаётся один раз.</div><div class="ql">';
+  LATE_TRIALS.forEach((t,i)=>{
+   const done=!!(game.altar.trialClaims&&game.altar.trialClaims[t.id]),guardian=!!game.altar.guardianClaims[String(t.era)];
+   const b=Math.min(game.forge.level,t.forge),c=Math.min(game.stats.bestTier,t.tier);
+   const state=done?'ИСПЫТАНИЕ ПРОЙДЕНО':!guardian?'Победите Хранителя эпохи '+t.era:'Выполните оставшиеся условия';
+   h+='<div class="qi'+(done?' dn':' cur')+'"><span class="qn2">'+(done?ic('check'):(i+1))+'</span><span class="qt2"><b>'+t.n+'</b><span>'+t.desc+'</span><span style="color:var(--sand);margin-top:4px">Хранитель: '+(guardian?'✓':'—')+' · Кузница: '+b+'/'+t.forge+' · Тир: '+c+'/'+t.tier+'</span><span style="color:'+(done?'#a8e6a0':'var(--dim)')+'">'+state+'</span></span><span class="qr2">'+ic('coin')+fmt(t.gold)+'<br>'+ic('crystal')+t.cry+'<br>'+ic('hammer')+t.ham+'<br>✧ '+t.frag+'</span></div>';
+  });
   $('#p-quest').innerHTML=h+'</div>';},
  pathMenu(){game.modal=true;this.soft=true;
   let h='<div class="note">Лестница из <b>10 эпох</b>. Каждая эпоха открывает новый тир снаряжения, новый фон арены и нового Босса. Кузница качается до <b>35 уровня</b>.</div><div class="pl">';
@@ -2126,6 +2149,7 @@ function load(){
    ['lore1','lore2','lore3','lore4'].forEach(k=>game.altar.knowledge[k]=ak[k]===true);
    ['abundance','smithMemory','ages'].forEach(k=>game.altar.relics[k]=ar[k]===true);
    game.altar.fragments=Number.isFinite(d.altar.fragments)?cl(Math.floor(d.altar.fragments),0,1000000):0;
+   const tc=d.altar.trialClaims||{};LATE_TRIALS.forEach(t=>game.altar.trialClaims[t.id]=tc[t.id]===true);
    if(ag&&typeof ag==='object'&&!Array.isArray(ag))Object.keys(ag).slice(0,10).forEach(k=>{if(/^\\d+$/.test(k)&&ag[k]===true)game.altar.guardianClaims[k]=true;});
    const gr=d.altar.guardianResults||{};
    for(let n=1;n<=10;n++){const v=gr[String(n)];if(v&&typeof v==='object')game.altar.guardianResults[String(n)]={attempts:cl(Math.floor(v.attempts||0),0,100000),wins:cl(Math.floor(v.wins||0),0,100000),bestTime:cl(Number(v.bestTime)||0,0,60),last:v.last==='ПОБЕДА'?'ПОБЕДА':v.last==='ПОРАЖЕНИЕ'?'ПОРАЖЕНИЕ':null,clearedAt:Number(v.clearedAt)||0};}
@@ -2217,7 +2241,7 @@ function fit(){R.fit();game.W=R.W;game.H=R.H;game.gy=R.gy;game.hero.x=R.heroX;
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>setTimeout(fit,160));
 async function bootGame(){
  await initPikabu();
- UI.init();load();fit();UI.audio();updatePlatformPause();
+ UI.init();load();fit();game.checkLateTrials();UI.audio();updatePlatformPause();
  $('#spd').textContent=game.speed+'×';$('#spd').classList.toggle('on',game.speed===2);
  UI.all();if(game.altar.active&&game.altar.returnTo)game.resumeGuardian();else game.begin();
  if(platformSDK&&platformSDK.storage&&!cloudSaveData)save();
