@@ -643,16 +643,16 @@ const wake=()=>{SND.init();if(SND.c&&SND.c.state==='suspended')SND.c.resume();};
 document.addEventListener('pointerdown',wake,{once:true});document.addEventListener('keydown',wake,{once:true});
 /* ══════════ 10 TIERS ══════════ */
 const TIER=[
-{n:'Primitive',ru:'Каменный век',c:'#b9b2c9',base:10,lv:1,m:'#c98f52',d:'#6d4820',l:'#f0c48a',a:'#fff6e4'},
-{n:'Medieval',ru:'Средневековье',c:'#63d15c',base:26,lv:2,m:'#a8b4c8',d:'#5b6880',l:'#e4ecf8',a:'#63d15c'},
-{n:'Early Modern',ru:'Пороховая эра',c:'#48a9ff',base:68,lv:3,m:'#2f4a72',d:'#1c3050',l:'#8fb4e0',a:'#ffd451'},
-{n:'Modern',ru:'Современность',c:'#a96dff',base:180,lv:6,m:'#4e6b45',d:'#33492f',l:'#a8c48a',a:'#a96dff'},
-{n:'Space',ru:'Космическая эра',c:'#ffb43c',base:480,lv:9,m:'#d8a24a',d:'#8a5a18',l:'#ffe4a8',a:'#ffb43c'},
-{n:'Interstellar',ru:'Межзвёздная эра',c:'#e83f3f',base:1280,lv:12,m:'#a83a34',d:'#5e1a16',l:'#ff9a8a',a:'#e83f3f'},
-{n:'Multiverse',ru:'Мультивселенная',c:'#ff5c9d',base:3400,lv:16,m:'#5a2a52',d:'#2c1228',l:'#c98ab8',a:'#ff5c9d'},
-{n:'Quantum',ru:'Квантовая эра',c:'#2fc9bb',base:9000,lv:20,m:'#1f6a64',d:'#0e332f',l:'#7fe8dc',a:'#2fc9bb'},
-{n:'Underworld',ru:'Преисподняя',c:'#a8324a',base:24000,lv:25,m:'#6b1a2c',d:'#330a14',l:'#c05a70',a:'#ff5a3c'},
-{n:'Divine',ru:'Божественный',c:'#ffd451',base:64000,lv:30,m:'#ffd451',d:'#a8620c',l:'#fff8d8',a:'#ffffff'}];
+{n:'Каменный век',ru:'Каменный век',c:'#b9b2c9',base:10,lv:1,m:'#c98f52',d:'#6d4820',l:'#f0c48a',a:'#fff6e4'},
+{n:'Средневековье',ru:'Средневековье',c:'#63d15c',base:26,lv:2,m:'#a8b4c8',d:'#5b6880',l:'#e4ecf8',a:'#63d15c'},
+{n:'Пороховая эра',ru:'Пороховая эра',c:'#48a9ff',base:68,lv:3,m:'#2f4a72',d:'#1c3050',l:'#8fb4e0',a:'#ffd451'},
+{n:'Современность',ru:'Современность',c:'#a96dff',base:180,lv:6,m:'#4e6b45',d:'#33492f',l:'#a8c48a',a:'#a96dff'},
+{n:'Космическая эра',ru:'Космическая эра',c:'#ffb43c',base:480,lv:9,m:'#d8a24a',d:'#8a5a18',l:'#ffe4a8',a:'#ffb43c'},
+{n:'Межзвёздная эра',ru:'Межзвёздная эра',c:'#e83f3f',base:1280,lv:12,m:'#a83a34',d:'#5e1a16',l:'#ff9a8a',a:'#e83f3f'},
+{n:'Мультивселенная',ru:'Мультивселенная',c:'#ff5c9d',base:3400,lv:16,m:'#5a2a52',d:'#2c1228',l:'#c98ab8',a:'#ff5c9d'},
+{n:'Квантовая эра',ru:'Квантовая эра',c:'#2fc9bb',base:9000,lv:20,m:'#1f6a64',d:'#0e332f',l:'#7fe8dc',a:'#2fc9bb'},
+{n:'Преисподняя',ru:'Преисподняя',c:'#a8324a',base:24000,lv:25,m:'#6b1a2c',d:'#330a14',l:'#c05a70',a:'#ff5a3c'},
+{n:'Божественный',ru:'Божественный',c:'#ffd451',base:64000,lv:30,m:'#ffd451',d:'#a8620c',l:'#fff8d8',a:'#ffffff'}];
 const ERA=[
 {n:'КАМЕННЫЙ ВЕК',boss:'Вождь Мамонтов',sky:['#5b8fd6','#ffb877','#ff8a52','#ffd8a0'],gnd:['#d8a86a','#b8823e','#7d5326'],far:'#8a5a4a',mid:'#5f7a3a',night:0,amb:'#ffe08a',ambT:'pollen',k:0,
  mob:[{p:'boar',m:'#a8724a',d:'#6b4426',l:'#d8a070'},{p:'orc',m:'#7fa05a',d:'#4a6b32',l:'#b0d080'},{p:'mage',m:'#9a7355',d:'#5f4530',l:'#c9a080'}]},
@@ -728,18 +728,18 @@ const QUESTS=[
 {t:'Включить авто-ковку',ty:'autoOn',g:1,r:{ham:20}},
 {t:'Надеть Кольцо',ty:'ring',g:1,r:{gold:400}},
 {t:'Улучшить кузницу до 4 ур.',ty:'flv',g:4,r:{cry:20}},
-{t:'Выковать тир Early Modern',ty:'tier',g:3,r:{gold:700}},
+{t:'Выковать предмет Пороховой эры',ty:'tier',g:3,r:{gold:700}},
 {t:'Победить 3 Боссов',ty:'bosses',g:3,r:{cry:30,ham:30}},
 {t:'Изучить 3 улучшения кузни',ty:'ups',g:3,r:{gold:1200}},
 {t:'Взять питомца в отряд',ty:'pet',g:1,r:{cry:25}},
 {t:'Победить 6 Боссов',ty:'bosses',g:6,r:{gold:3000,cry:40}},
 {t:'Улучшить кузницу до 12 ур.',ty:'flv',g:12,r:{cry:60}},
-{t:'Выковать тир Multiverse',ty:'tier',g:7,r:{gold:9000}},
+{t:'Выковать предмет Мультивселенной',ty:'tier',g:7,r:{gold:9000}},
 {t:'Улучшить кузницу до 20 ур.',ty:'flv',g:20,r:{cry:110}},
-{t:'Выковать Quantum (2 под-стата)',ty:'tier',g:8,r:{gold:20000,cry:80}},
+{t:'Выковать квантовый предмет (2 дополнительных свойства)',ty:'tier',g:8,r:{gold:20000,cry:80}},
 {t:'Победить 12 Боссов',ty:'bosses',g:12,r:{gold:40000,cry:140}},
 {t:'Улучшить кузницу до 30 ур.',ty:'flv',g:30,r:{cry:220}},
-{t:'Выковать Divine-предмет',ty:'tier',g:10,r:{gold:120000,cry:300}}];
+{t:'Выковать божественный предмет',ty:'tier',g:10,r:{gold:120000,cry:300}}];
 const LATE_TRIALS=[
  {id:'cosmos',n:'РУБЕЖ КОСМОСА',era:5,forge:18,tier:5,frag:2,cry:52,ham:20,gold:10176,desc:'Победить Хранителя Космической эры, развить кузницу до 18 уровня и создать предмет 5-го тира.'},
  {id:'multiverse',n:'ПРЕДЕЛ МУЛЬТИВСЕЛЕННОЙ',era:7,forge:25,tier:7,frag:4,cry:68,ham:24,gold:63008,desc:'Победить Хранителя Мультивселенной, развить кузницу до 25 уровня и создать предмет 7-го тира.'},
@@ -1998,7 +1998,7 @@ const UI={tiles:{},soft:false,tkT:0,
     '<td><div class="cb2"><i style="width:'+cl(p,0,100)+'%;background:'+t.c+'"></i></div></td>'+
     '<td class="r"><span class="cp">'+(p>=1?p.toFixed(1):p>0?p.toFixed(2):'0')+'%</span> '+ar+'</td></tr>';});
   $('#mT').textContent='ШАНСЫ · КУЗНИЦА '+L+' / 35';
-  $('#mB').innerHTML='<div class="note">Уровень предмета: <b>'+rg[0]+'–'+rg[1]+'</b> · База = БазаТира × (1 + Ур.предмета × 0.03)<br>Под-статов: <b>1</b>, с тира <b style="color:#2fc9bb">Quantum (8)</b> — <b>2</b>.</div>'+
+  $('#mB').innerHTML='<div class="note">Уровень предмета: <b>'+rg[0]+'–'+rg[1]+'</b> · База = БазаТира × (1 + Ур.предмета × 0.03)<br>Под-статов: <b>1</b>, с тира <b style="color:#2fc9bb">Квантовый (8)</b> — <b>2</b>.</div>'+
    '<table class="chT"><thead><tr><th>Тир</th><th>Доля</th><th class="r">Шанс</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<div class="note">Сумма всегда 100%. Старые тиры уходят в 0%, новый открывается с микро-шанса.</div>'+
    '<div class="mr"><button class="mb eq" id="chOk">'+ic('check')+'ПОНЯТНО</button></div>';
