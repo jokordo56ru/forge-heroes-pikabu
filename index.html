@@ -1600,6 +1600,7 @@ class Game{constructor(){this.tut=0;this.gold=0;this.cry=0;this.cleared=0;this.w
    this.bossTime=0;this.enemies=[];this.shots=[];this.phase='run';this.hero.hp=won?Math.max(1,this.hero.hp):this.hero.hpMax;
    UI.boss(null);SND.mode='calm';UI.res();this.begin();UI.altarPanel();save();flushCloud();
   }
+  this.checkLateTrials();
  }
  spawn(){this.wave++;this.enemies=[];
   if(this.stage===5){this.enemies.push(new Enemy(this,true,0));this.bossTime=BTIME;UI.boss(this.enemies[0]);}
