@@ -1965,8 +1965,8 @@ const UI={tiles:{},soft:false,tkT:0,
    h+='</div><div class="note" style="margin-top:10px">Изученные знания сохраняются вместе с игрой. Покупка расходует кристаллы навсегда.</div>';
    $('#p-altar').innerHTML=h;
    $$('#p-altar [data-study]').forEach(b=>b.onclick=()=>studyAltarKnowledge(b.dataset.study));
-   $('#p-altar [data-altar-upgrade]').forEach(b=>b.onclick=()=>buyAltarUpgrade(b.dataset.altarUpgrade));
-   $('#p-altar [data-guardian]').forEach(b=>b.onclick=()=>game.startGuardian(Number(b.dataset.guardian)));
+   $$('#p-altar [data-altar-upgrade]').forEach(b=>b.onclick=()=>buyAltarUpgrade(b.dataset.altarUpgrade));
+   $$('#p-altar [data-guardian]').forEach(b=>b.onclick=()=>game.startGuardian(Number(b.dataset.guardian)));
   },
  questPanel(){let h='<div class="note">Цели ведут по всем механикам. Награда выдаётся автоматически. Выполнено: <b>'+game.qdone+'</b></div><div class="ql">';
   const st=Math.max(0,game.qi-2),en=Math.min(QUESTS.length,game.qi+7);
